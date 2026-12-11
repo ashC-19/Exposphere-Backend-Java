@@ -1,0 +1,175 @@
+package com.nasrotech.exposphere.config;
+
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import com.nasrotech.exposphere.enums.ErrorCode;
+import com.nasrotech.exposphere.exceptions.BusinessException;
+import com.nasrotech.exposphere.exceptions.ResourceNotFoundException;
+import com.nasrotech.exposphere.models.BaseResponse;
+import com.nasrotech.exposphere.utils.ResponseBuilder;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+
+/**
+ * Turns every exception into a BaseResponse with coded error items.
+ * Each item carries the correlation id set by CorrelationIdFilter, whether the client sent one or not.
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    // Validation on @RequestBody DTOs
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<BaseResponse> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, HttpServletRequest request) {
+        List<Map<String, Object>> errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(fe -> item(ErrorCode.VALIDATION_ERROR, fe.getDefaultMessage(),
+                        fe.getField(), fe.getRejectedValue(), request))
+                .toList();
+        log.debug("Validation failed: {}", errors);
+        return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", errors);
+    }
+
+    // Validation on @RequestParam / @PathVariable in a @Validated controller
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<BaseResponse> handleConstraintViolation(
+            ConstraintViolationException ex, HttpServletRequest request) {
+        List<Map<String, Object>> errors = ex.getConstraintViolations().stream()
+                .map(cv -> item(ErrorCode.VALIDATION_ERROR, cv.getMessage(),
+                        propertyName(cv), cv.getInvalidValue(), request))
+                .toList();
+        log.debug("Constraint violation: {}", errors);
+        return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", errors);
+    }
+
+    // Validation on @RequestParam / @PathVariable in a controller without @Validated
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<BaseResponse> handleHandlerMethodValidation(
+            HandlerMethodValidationException ex, HttpServletRequest request) {
+        List<Map<String, Object>> errors = ex.getParameterValidationResults().stream()
+                .flatMap(result -> result.getResolvableErrors().stream()
+                        .map(error -> item(ErrorCode.VALIDATION_ERROR, error.getDefaultMessage(),
+                                result.getMethodParameter().getParameterName(), result.getArgument(), request)))
+                .toList();
+        log.debug("Method validation failed: {}", errors);
+        return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", errors);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<BaseResponse> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        return single(HttpStatus.BAD_REQUEST, "Validation error",
+                item(ErrorCode.VALIDATION_ERROR, "Type mismatch for parameter '" + ex.getName() + "'",
+                        ex.getName(), ex.getValue(), request));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<BaseResponse> handleNotReadable(
+            HttpMessageNotReadableException ex, HttpServletRequest request) {
+        log.debug("Malformed JSON: {}", ex.getMessage());
+        return single(HttpStatus.BAD_REQUEST, "Malformed request",
+                item(ErrorCode.MALFORMED_JSON, "Malformed JSON request body", request));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<BaseResponse> handleMissingParam(
+            MissingServletRequestParameterException ex, HttpServletRequest request) {
+        return single(HttpStatus.BAD_REQUEST, "Missing parameter",
+                item(ErrorCode.MISSING_PARAM, "Missing required parameter: " + ex.getParameterName(),
+                        ex.getParameterName(), null, request));
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<BaseResponse> handleMethodNotAllowed(
+            HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        return single(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed",
+                item(ErrorCode.METHOD_NOT_ALLOWED, "Method not allowed: " + ex.getMethod(), request));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<BaseResponse> handleUnsupportedMediaType(
+            HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+        return single(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type",
+                item(ErrorCode.UNSUPPORTED_MEDIA_TYPE, "Unsupported content type: " + ex.getContentType(), request));
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<BaseResponse> handleResourceNotFound(
+            ResourceNotFoundException ex, HttpServletRequest request) {
+        return single(HttpStatus.NOT_FOUND, "Not found",
+                item(ErrorCode.RESOURCE_NOT_FOUND, ex.getMessage(), request));
+    }
+
+    // Unknown URL
+    @ExceptionHandler({ NoHandlerFoundException.class, NoResourceFoundException.class })
+    public ResponseEntity<BaseResponse> handleNoHandlerFound(Exception ex, HttpServletRequest request) {
+        return single(HttpStatus.NOT_FOUND, "Not found",
+                item(ErrorCode.RESOURCE_NOT_FOUND, "No handler found for: " + request.getRequestURI(), request));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<BaseResponse> handleDataIntegrity(
+            DataIntegrityViolationException ex, HttpServletRequest request) {
+        // The database message stays in the log; clients only get a generic description.
+        log.warn("Data integrity violation", ex);
+        return single(HttpStatus.CONFLICT, "Conflict",
+                item(ErrorCode.DATA_INTEGRITY, "The request conflicts with existing data", request));
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<BaseResponse> handleBusiness(BusinessException ex, HttpServletRequest request) {
+        return single(HttpStatus.BAD_REQUEST, "Business rule violation",
+                item(ex.getErrorCode(), ex.getMessage(), request));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<BaseResponse> handleAll(Exception ex, HttpServletRequest request) {
+        log.error("Unexpected error", ex);
+        return single(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error",
+                item(ErrorCode.INTERNAL_ERROR, "An unexpected error occurred. Please contact support.", request));
+    }
+
+    private ResponseEntity<BaseResponse> single(HttpStatus status, String message, Map<String, Object> error) {
+        return ResponseBuilder.error(status, message, List.of(error));
+    }
+
+    private Map<String, Object> item(ErrorCode code, String message, HttpServletRequest request) {
+        return item(code, message, null, null, request);
+    }
+
+    private Map<String, Object> item(ErrorCode code, String message, String field, Object rejectedValue,
+            HttpServletRequest request) {
+        return ResponseBuilder.errorItem(code, message, field, rejectedValue,
+                CorrelationIdFilter.currentId(), request.getRequestURI());
+    }
+
+    private String propertyName(ConstraintViolation<?> cv) {
+        String path = cv.getPropertyPath() != null ? cv.getPropertyPath().toString() : null;
+        if (path == null || path.isBlank()) {
+            return null;
+        }
+        // "search.size" -> "size"
+        return path.substring(path.lastIndexOf('.') + 1);
+    }
+}
