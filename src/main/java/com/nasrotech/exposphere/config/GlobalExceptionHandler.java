@@ -47,7 +47,7 @@ public class GlobalExceptionHandler {
                 .map(fe -> item(ErrorCode.VALIDATION_ERROR, fe.getDefaultMessage(),
                         fe.getField(), fe.getRejectedValue(), request))
                 .toList();
-        log.debug("Validation failed: {}", errors);
+        log.debug("Validation failed on fields: {}", fieldNames(errors));
         return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", errors);
     }
 
@@ -59,7 +59,7 @@ public class GlobalExceptionHandler {
                 .map(cv -> item(ErrorCode.VALIDATION_ERROR, cv.getMessage(),
                         propertyName(cv), cv.getInvalidValue(), request))
                 .toList();
-        log.debug("Constraint violation: {}", errors);
+        log.debug("Constraint violation on fields: {}", fieldNames(errors));
         return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", errors);
     }
 
@@ -72,7 +72,7 @@ public class GlobalExceptionHandler {
                         .map(error -> item(ErrorCode.VALIDATION_ERROR, error.getDefaultMessage(),
                                 result.getMethodParameter().getParameterName(), result.getArgument(), request)))
                 .toList();
-        log.debug("Method validation failed: {}", errors);
+        log.debug("Method validation failed on fields: {}", fieldNames(errors));
         return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", errors);
     }
 
@@ -87,7 +87,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<BaseResponse> handleNotReadable(
             HttpMessageNotReadableException ex, HttpServletRequest request) {
-        log.debug("Malformed JSON: {}", ex.getMessage());
+        // The parser message can quote parts of the request body, so it is not logged.
+        log.debug("Malformed JSON request body");
         return single(HttpStatus.BAD_REQUEST, "Malformed request",
                 item(ErrorCode.MALFORMED_JSON, "Malformed JSON request body", request));
     }
@@ -162,6 +163,14 @@ public class GlobalExceptionHandler {
             HttpServletRequest request) {
         return ResponseBuilder.errorItem(code, message, field, rejectedValue,
                 CorrelationIdFilter.currentId(), request.getRequestURI());
+    }
+
+    /**
+     * Field names only, for logging. Rejected values are user input (names, emails, phone numbers)
+     * and must never reach the logs; they are returned to the client in the error items only.
+     */
+    private List<Object> fieldNames(List<Map<String, Object>> errors) {
+        return errors.stream().map(e -> e.getOrDefault("field", "?")).toList();
     }
 
     private String propertyName(ConstraintViolation<?> cv) {

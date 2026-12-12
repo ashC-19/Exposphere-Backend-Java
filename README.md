@@ -20,8 +20,21 @@ No setup needed with the `local` profile (in-memory H2):
 mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
-- Swagger UI: http://localhost:8080/exposphere/swagger-ui
-- OpenAPI JSON: http://localhost:8080/exposphere/v3/api-docs
+- Health check: http://localhost:8080/api/v1/health
+- Swagger UI: http://localhost:8080/swagger-ui
+- OpenAPI JSON: http://localhost:8080/v3/api-docs
+
+API endpoints live under `/api/v1/`. There is no servlet context path by default.
+
+## Health check
+
+`GET /api/v1/health` returns the standard envelope and nothing else about the server:
+
+```json
+{ "status": "200", "respBody": [ { "status": "UP" } ], "errors": [], "message": "ExpoSphere API is running" }
+```
+
+It reports that the application is running. Database status is added in Phase 1, sub-module 1.3.
 
 Without a profile the app expects PostgreSQL and reads its settings from the environment:
 
@@ -33,7 +46,7 @@ Without a profile the app expects PostgreSQL and reads its settings from the env
 | `JPA_DDL_AUTO` | `update` | Hibernate schema mode |
 | `APP_NAME` | `Exposphere` | Application name and API title |
 | `SERVER_PORT` | `8080` | HTTP port |
-| `CONTEXT_PATH` | `/exposphere` | Servlet context path |
+| `CONTEXT_PATH` | empty | Servlet context path (leave empty; endpoints are under `/api/v1/`) |
 | `CORS_ALLOWED_ORIGINS` | `*` | Comma-separated allowed origins |
 | `API_SERVER_URL` | empty | Public URL shown in Swagger (e.g. a gateway) |
 | `API_DESCRIPTION`, `API_VERSION`, `API_CONTACT_NAME`, `API_CONTACT_EMAIL` | | Swagger metadata |
@@ -65,8 +78,9 @@ exceptions      BusinessException, ResourceNotFoundException
 utils           ResponseBuilder
 ```
 
-Packages without classes yet (`controllers`, `service`, `serviceImpl`, `repositories`,
-`specifications`) are created with the first feature.
+Every service is an interface in `service` with its implementation in `serviceImpl`
+(e.g. `HealthService` / `HealthServiceImpl`). Controllers depend on the interface. Packages without
+classes yet (`repositories`, `specifications`) are created with the first feature that needs them.
 
 ## Conventions
 
@@ -82,3 +96,4 @@ Packages without classes yet (`controllers`, `service`, `serviceImpl`, `reposito
 - **Settings**: add a nested class to `AppProperties` and an `app.*` property with an environment
   placeholder. No secrets or machine-specific paths in `application.properties`.
 - **Injection**: constructor injection through `@RequiredArgsConstructor`; logging through `@Slf4j`.
+- **Logging and personal data**: never log user-entered values (names, emails, phone numbers, message text). Log field names, error codes and the correlation id instead.
