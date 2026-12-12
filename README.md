@@ -10,7 +10,7 @@ application (`Exposphere-Admin`, port 3001) call this API. It runs on **port 808
 ## Prerequisites
 
 - JDK 21 (Maven is not needed; use the bundled wrapper `mvnw` / `mvnw.cmd`).
-- PostgreSQL only for the default profile (local instance on port 5433, configured in sub-module 1.3).
+- PostgreSQL 17 on port 5433, only for the default profile (see Local PostgreSQL below).
 
 ## Run
 
@@ -31,26 +31,46 @@ API endpoints live under `/api/v1/`. There is no servlet context path by default
 `GET /api/v1/health` returns the standard envelope and nothing else about the server:
 
 ```json
-{ "status": "200", "respBody": [ { "status": "UP" } ], "errors": [], "message": "ExpoSphere API is running" }
+{ "status": "200", "respBody": [ { "status": "UP", "database": "UP" } ], "errors": [], "message": "ExpoSphere API is running" }
 ```
 
-It reports that the application is running. Database status is added in Phase 1, sub-module 1.3.
+If the database does not answer `SELECT 1` within a few seconds it returns **503** with
+`{ "status": "DOWN", "database": "DOWN" }` and the message "ExpoSphere API is running but the database is unavailable".
+The database error is logged on the server only (exception type, no connection details).
 
-Without a profile the app expects PostgreSQL and reads its settings from the environment:
+## Local PostgreSQL (default profile)
+
+Uses PostgreSQL 17 on port **5433** (PostgreSQL 15 on 5432 is not used). One-time setup:
+
+1. Create the database and its user. psql asks for the `postgres` password, then for a new password for `exposphere_app`:
+   ```
+   & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -h localhost -p 5433 -U postgres -f db\local-setup.sql
+   ```
+2. Copy `.env.example` to `.env` and set `DB_PASSWORD` to the password you chose. `.env` is git-ignored.
+3. Run without a profile: `mvnw.cmd spring-boot:run`. Flyway applies the migrations on startup.
+
+Settings come from real environment variables first, then `.env`, then these defaults:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/exposphere` | JDBC URL |
-| `DB_USERNAME` | `postgres` | Database user |
+| `DB_URL` | `jdbc:postgresql://localhost:5433/exposphere` | JDBC URL |
+| `DB_USERNAME` | `exposphere_app` | Database user (not a superuser) |
 | `DB_PASSWORD` | none, required | Database password |
-| `JPA_DDL_AUTO` | `update` | Hibernate schema mode |
+| `DB_CONNECTION_TIMEOUT_MS` | `5000` | Give up connecting after this long |
 | `APP_NAME` | `Exposphere` | Application name and API title |
 | `SERVER_PORT` | `8080` | HTTP port |
 | `CONTEXT_PATH` | empty | Servlet context path (leave empty; endpoints are under `/api/v1/`) |
-| `CORS_ALLOWED_ORIGINS` | `*` | Comma-separated allowed origins |
+| `CORS_ALLOWED_ORIGINS` | `*` | Comma-separated allowed origins (restricted in sub-module 1.6) |
 | `API_SERVER_URL` | empty | Public URL shown in Swagger (e.g. a gateway) |
 | `API_DESCRIPTION`, `API_VERSION`, `API_CONTACT_NAME`, `API_CONTACT_EMAIL` | | Swagger metadata |
 | `MAX_UPLOAD_SIZE` | `25MB` | Multipart limit |
+
+### Schema changes (Flyway)
+
+- Every change is a new SQL file in `src/main/resources/db/migration`, named `V<next number>__<what_it_does>.sql`
+  (e.g. `V2__create_enquiry.sql`). Never edit a migration that has already run; add a new one.
+- `V1__baseline.sql` creates nothing: it marks the starting point.
+- Hibernate only validates (`ddl-auto=validate`) in every profile; it never changes tables itself.
 
 ## Test
 
@@ -58,7 +78,8 @@ Without a profile the app expects PostgreSQL and reads its settings from the env
 mvnw.cmd test
 ```
 
-Tests run against H2 and need no external services.
+Most tests run against H2 and need no external services. `PostgresIntegrationTest` also checks the real
+local database; it runs when `DB_PASSWORD` is set (in `.env` or the environment) and is skipped otherwise.
 
 ## Structure
 

@@ -32,6 +32,11 @@ public final class ResponseBuilder {
         return ResponseEntity.status(HttpStatus.CREATED).body(envelope(HttpStatus.CREATED, body, message));
     }
 
+    /** A payload with a non-2xx status that is not an error item, e.g. 503 from the health check. */
+    public static ResponseEntity<BaseResponse> withStatus(HttpStatus status, List<? extends Object> body, String message) {
+        return ResponseEntity.status(status).body(envelope(status, body, message));
+    }
+
     /** A page of results: content in the body, paging details in the X-* headers. */
     public static ResponseEntity<BaseResponse> page(Page<?> page, String message) {
         HttpHeaders headers = new HttpHeaders();

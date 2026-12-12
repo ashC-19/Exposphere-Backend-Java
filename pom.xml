@@ -52,6 +52,15 @@
 			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
 		</dependency>
+		<!-- Database migrations: every schema change is a versioned SQL file (sub-module 1.3) -->
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+		</dependency>
 		<!-- In-memory database for the "local" profile and for tests -->
 		<dependency>
 			<groupId>com.h2database</groupId>

@@ -23,7 +23,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nasrotech.exposphere.config.CorrelationIdFilter;
 
-/** Sub-module 1.2: the public health endpoint (TC-1.2-01 to 05 and 07). */
+/** Sub-modules 1.2/1.3: the public health endpoint (TC-1.2-01 to 05, 07; TC-1.3-07 on H2). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
@@ -49,6 +49,7 @@ class HealthControllerTest {
         mockMvc.perform(get(HEALTH))
                 .andExpect(jsonPath("$.status").value("200"))
                 .andExpect(jsonPath("$.respBody[0].status").value("UP"))
+                .andExpect(jsonPath("$.respBody[0].database").value("UP"))
                 .andExpect(jsonPath("$.errors").isEmpty())
                 .andExpect(jsonPath("$.message").value("ExpoSphere API is running"));
     }
@@ -60,7 +61,7 @@ class HealthControllerTest {
         JsonNode payload = objectMapper.readTree(body).at("/respBody/0");
         List<String> fields = new ArrayList<>();
         payload.fieldNames().forEachRemaining(fields::add);
-        assertThat(fields).containsExactly("status");
+        assertThat(fields).containsExactly("status", "database");
 
         assertThat(body.toLowerCase())
                 .doesNotContain("jdbc", "password", "postgres", "localhost", "spring", "java", "version", "host");

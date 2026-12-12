@@ -1,0 +1,4 @@
+-- V1: baseline. Marks the starting point of the ExpoSphere schema history.
+-- It intentionally creates no tables: business tables arrive with their features
+-- (Phase 3 onwards), each as a new versioned migration (V2__..., V3__...).
+-- Never edit a migration that has been applied; add a new one instead.
