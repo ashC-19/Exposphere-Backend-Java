@@ -4,6 +4,14 @@ The Exposphere REST API (Java 21, Spring Boot 3.5.6). It currently contains the 
 the layered package structure, a standard response envelope, central error handling, correlation IDs
 and OpenAPI. Business features are added on top of it.
 
+Part of the ExpoSphere workspace: the public website (`Exposphere-web`, port 3000) and the admin
+application (`Exposphere-Admin`, port 3001) call this API. It runs on **port 8080** by default.
+
+## Prerequisites
+
+- JDK 21 (Maven is not needed; use the bundled wrapper `mvnw` / `mvnw.cmd`).
+- PostgreSQL only for the default profile (local instance on port 5433, configured in sub-module 1.3).
+
 ## Run
 
 No setup needed with the `local` profile (in-memory H2):
