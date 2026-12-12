@@ -29,9 +29,23 @@ class DatabaseSettingsCheckTest {
         assertThatCode(() -> DatabaseSettingsCheck.verify(env)).doesNotThrowAnyException();
     }
 
+    @Test // TC-1.7-01 finding: .env copied from .env.example with DB_PASSWORD left empty
+    void blankPasswordForPostgresFailsWithAClearMessage() {
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("spring.datasource.url", "jdbc:postgresql://localhost:5433/exposphere")
+                .withProperty("DB_PASSWORD", "")
+                .withProperty("spring.datasource.password", "${DB_PASSWORD}");
+
+        assertThatThrownBy(() -> DatabaseSettingsCheck.verify(env))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("DB_PASSWORD is not set");
+    }
+
     @Test
     void emptyPasswordIsAllowedForTheInMemoryLocalProfile() {
-        MockEnvironment env = new MockEnvironment().withProperty("spring.datasource.password", "");
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("spring.datasource.url", "jdbc:h2:mem:exposphere")
+                .withProperty("spring.datasource.password", "");
 
         assertThatCode(() -> DatabaseSettingsCheck.verify(env)).doesNotThrowAnyException();
     }

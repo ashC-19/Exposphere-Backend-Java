@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
 /**
- * Stops startup with a clear message when the database password is not configured. Without this check
+ * Stops startup with a clear message when the PostgreSQL password is missing or empty. Without this check
  * Spring Boot would send the literal text "${DB_PASSWORD}" and PostgreSQL would answer with a misleading
  * "password authentication failed". Runs before any bean (including the datasource) is created.
  */
@@ -29,6 +29,11 @@ public class DatabaseSettingsCheck {
             throw new IllegalStateException(MESSAGE);
         }
         if (password != null && password.contains("${")) {
+            throw new IllegalStateException(MESSAGE);
+        }
+        // An empty password is only acceptable for the in-memory H2 database of the "local" profile.
+        String url = env.getProperty("spring.datasource.url", "");
+        if (url.startsWith("jdbc:postgresql:") && (password == null || password.isBlank())) {
             throw new IllegalStateException(MESSAGE);
         }
     }
