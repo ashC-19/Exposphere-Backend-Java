@@ -34,7 +34,8 @@ public class AppProperties {
     @Getter
     @Setter
     public static class Cors {
-        private List<String> allowedOrigins = List.of("*");
+        /** Exact origins only (scheme, host and port). Wildcards are rejected at startup by WebConfig. */
+        private List<String> allowedOrigins = List.of("http://localhost:3000", "http://localhost:3001");
         private List<String> allowedMethods = List.of("GET", "POST", "PUT", "DELETE", "OPTIONS");
     }
 }

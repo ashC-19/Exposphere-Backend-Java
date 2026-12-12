@@ -60,7 +60,7 @@ Settings come from real environment variables first, then `.env`, then these def
 | `APP_NAME` | `Exposphere` | Application name and API title |
 | `SERVER_PORT` | `8080` | HTTP port |
 | `CONTEXT_PATH` | empty | Servlet context path (leave empty; endpoints are under `/api/v1/`) |
-| `CORS_ALLOWED_ORIGINS` | `*` | Comma-separated allowed origins (restricted in sub-module 1.6) |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:3001` | Frontends allowed to call the API from a browser: exact origins, comma-separated. A wildcard (`*`) stops startup; other origins get 403 |
 | `API_SERVER_URL` | empty | Public URL shown in Swagger (e.g. a gateway) |
 | `API_DESCRIPTION`, `API_VERSION`, `API_CONTACT_NAME`, `API_CONTACT_EMAIL` | | Swagger metadata |
 | `MAX_UPLOAD_SIZE` | `25MB` | Multipart limit |
