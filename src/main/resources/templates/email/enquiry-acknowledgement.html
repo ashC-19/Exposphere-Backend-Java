@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>We have received your enquiry</title>
+</head>
+<body style="margin:0;padding:24px;background:#F5F1E9;font-family:Arial,Helvetica,sans-serif;color:#101B2D;">
+  <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border-radius:12px;padding:32px;font-size:16px;line-height:1.6;">
+    <p style="margin:0 0 16px;">Thank you for contacting ExpoSphere Events.</p>
+    <p style="margin:0 0 16px;">We have received your enquiry. Your reference is
+      <strong th:text="${reference}">EXP-0000-AAAAAA</strong>. Please quote it if you contact us about this enquiry.</p>
+    <p style="margin:0 0 16px;">Our team will review your enquiry and get back to you.</p>
+    <p style="margin:0 0 4px;">If you need to reach us in the meantime:</p>
+    <p style="margin:0 0 24px;">
+      Email: <a th:href="'mailto:' + ${contactEmail}" th:text="${contactEmail}" style="color:#8A672D;">email</a><br>
+      Phone: <span th:text="${contactPhone}">phone</span><br>
+      Address: <span th:text="${contactAddress}">address</span>
+    </p>
+    <p style="margin:0;font-weight:bold;">ExpoSphere Events Private Limited</p>
+    <p style="margin:0 0 24px;color:#8A672D;font-size:12px;letter-spacing:0.08em;">WHERE EVERY MOMENT MATTERS.</p>
+    <p style="margin:0;font-size:13px;color:#636C7E;">You are receiving this email because this address was used to send an
+      enquiry on our website. If this was not you, please ignore this email.</p>
+  </div>
+</body>
+</html>

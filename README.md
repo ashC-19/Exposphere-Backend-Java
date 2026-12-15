@@ -89,6 +89,30 @@ Every test that needs a database runs on the local PostgreSQL 17 database **`exp
 so the real dialect and the Flyway migrations are tested. The development database `exposphere` is never touched.
 Enquiry tests roll back their changes. Without `DB_PASSWORD` the suite stops with a clear message.
 
+## Enquiries API (Phase 3)
+
+`POST /api/v1/enquiries` stores an enquiry from the website's contact form (details and error codes in Swagger).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ENQUIRIES_ENABLED` | `false` | Off: the API answers 503 `ENQ_503` and stores nothing. Switch on only together with the published Privacy Policy |
+| `PRIVACY_POLICY_VERSION` | `draft-2026-12` | Stored with each enquiry; the server sets it, never the browser |
+| `MAIL_ENABLED` | `false` | Off: emails are not sent; the log shows the reference only |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | – / 587 | SMTP server (STARTTLS required) |
+| `ENQUIRY_MAIL_FROM` | – | Sender of both emails (shown as "ExpoSphere Events") |
+| `ENQUIRY_NOTIFY_TO` | – | Team addresses for new-enquiry notifications, comma-separated |
+
+With `MAIL_ENABLED=true` the three settings `MAIL_HOST`, `ENQUIRY_MAIL_FROM` and `ENQUIRY_NOTIFY_TO` are required.
+
+Protection: a hidden `website` field (filled → quietly dropped), a minimum of 3 seconds to fill in the form
+(`fillTimeMs`; faster → asked to send again) and at most 5 enquiries per 10 minutes and 20 per day per address
+(429 with `Retry-After`). Addresses are kept only as salted hashes in memory, never stored or logged.
+`X-Forwarded-For` is ignored until a trusted proxy is configured (Phase 7); limits are per backend instance.
+
+Emails go out in the background after the enquiry is stored: a notification to the team (reply goes to the visitor)
+and an acknowledgement to the visitor (reference and contact details only). Templates: `src/main/resources/templates/email`.
+A failed email never loses the enquiry; `notified_at` / `acknowledged_at` record what was sent.
+
 ## Structure
 
 Package root: `com.nasrotech.exposphere`

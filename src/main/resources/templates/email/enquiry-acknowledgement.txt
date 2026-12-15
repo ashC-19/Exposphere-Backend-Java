@@ -1,0 +1,15 @@
+Thank you for contacting ExpoSphere Events.
+
+We have received your enquiry. Your reference is [(${reference})]. Please quote it if you contact us about this enquiry.
+
+Our team will review your enquiry and get back to you.
+
+If you need to reach us in the meantime:
+Email: [(${contactEmail})]
+Phone: [(${contactPhone})]
+Address: [(${contactAddress})]
+
+ExpoSphere Events Private Limited
+WHERE EVERY MOMENT MATTERS.
+
+You are receiving this email because this address was used to send an enquiry on our website. If this was not you, please ignore this email.

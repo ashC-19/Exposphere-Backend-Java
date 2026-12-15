@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="'New enquiry ' + ${reference}">New enquiry</title>
+</head>
+<body style="margin:0;padding:24px;background:#F5F1E9;font-family:Arial,Helvetica,sans-serif;color:#101B2D;">
+  <div style="max-width:640px;margin:0 auto;background:#FFFFFF;border-radius:12px;padding:24px;">
+    <h1 style="font-size:20px;margin:0 0 16px;">New enquiry <span th:text="${reference}">EXP-0000-AAAAAA</span></h1>
+    <table role="presentation" style="width:100%;border-collapse:collapse;font-size:15px;">
+      <tr th:each="row : ${rows}">
+        <th scope="row" th:text="${row.label}" style="text-align:left;vertical-align:top;padding:6px 12px 6px 0;color:#636C7E;font-weight:normal;white-space:nowrap;">Label</th>
+        <td th:text="${row.value}" style="padding:6px 0;">Value</td>
+      </tr>
+    </table>
+    <h2 style="font-size:16px;margin:24px 0 8px;">Message</h2>
+    <div th:text="${message}" style="white-space:pre-wrap;font-size:15px;line-height:1.5;">Message</div>
+    <p style="font-size:13px;color:#636C7E;margin:24px 0 0;">Reply to this email to answer the visitor directly.</p>
+  </div>
+</body>
+</html>

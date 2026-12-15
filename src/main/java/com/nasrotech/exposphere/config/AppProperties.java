@@ -19,6 +19,7 @@ public class AppProperties {
     private OpenApi openapi = new OpenApi();
     private Cors cors = new Cors();
     private Enquiries enquiries = new Enquiries();
+    private Mail mail = new Mail();
 
     @Getter
     @Setter
@@ -54,5 +55,16 @@ public class AppProperties {
         /** Per-address limits (3.3): enquiries per short window and per day. */
         private int limitPerTenMinutes = 5;
         private int limitPerDay = 20;
+    }
+
+    @Getter
+    @Setter
+    public static class Mail {
+        /** Real sending (MAIL_ENABLED). Off: emails are only logged by reference (development). */
+        private boolean enabled = false;
+        /** Sender address (ENQUIRY_MAIL_FROM); required when enabled. */
+        private String from;
+        /** Internal recipients of new-enquiry notifications (ENQUIRY_NOTIFY_TO, comma-separated); no default. */
+        private List<String> notifyTo = List.of();
     }
 }

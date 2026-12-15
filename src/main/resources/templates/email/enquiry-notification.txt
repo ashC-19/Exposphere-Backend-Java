@@ -1,0 +1,8 @@
+New enquiry [(${reference})]: [(${type})]
+
+[# th:each="row : ${rows}"][(${row.label})]: [(${row.value})]
+[/]
+Message:
+[(${message})]
+
+Reply to this email to answer the visitor directly.

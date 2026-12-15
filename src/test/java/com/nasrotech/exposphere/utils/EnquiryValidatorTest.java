@@ -28,7 +28,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /** Sub-module 3.2: server validation mirrors the web form (TC-3.2-03, 04, 05, 13, 15, 16). */
-class EnquiryValidatorTest {
+public class EnquiryValidatorTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     // 15 Dec 2026, 12:00 in India
@@ -47,7 +47,7 @@ class EnquiryValidatorTest {
         return list.stream();
     }
 
-    static EnquiryRequest valid() {
+    public static EnquiryRequest valid() {
         EnquiryRequest request = new EnquiryRequest();
         request.setEnquiryType("general");
         request.setFullName("Asha Rao");

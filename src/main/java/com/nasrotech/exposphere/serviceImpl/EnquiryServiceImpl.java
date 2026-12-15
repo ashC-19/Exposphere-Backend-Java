@@ -9,6 +9,7 @@ import com.nasrotech.exposphere.models.EnquiryRequest;
 import com.nasrotech.exposphere.models.EnquirySubmission;
 import com.nasrotech.exposphere.models.ValidatedEnquiry;
 import com.nasrotech.exposphere.repositories.EnquiryRepository;
+import com.nasrotech.exposphere.service.EnquiryNotificationService;
 import com.nasrotech.exposphere.service.EnquiryReferenceService;
 import com.nasrotech.exposphere.service.EnquiryService;
 import com.nasrotech.exposphere.utils.EnquiryRateLimiter;
@@ -42,10 +43,12 @@ public class EnquiryServiceImpl implements EnquiryService {
     private final Clock clock;
     private final EnquiryRateLimiter rateLimiter;
     private final EnquiryReferenceGenerator referenceGenerator;
+    private final EnquiryNotificationService notifications;
 
     public EnquiryServiceImpl(AppProperties props, EnquiryValidator validator, EnquiryRepository repository,
             EnquiryReferenceService referenceService, ModelMapper modelMapper, Clock clock,
-            EnquiryRateLimiter rateLimiter, EnquiryReferenceGenerator referenceGenerator) {
+            EnquiryRateLimiter rateLimiter, EnquiryReferenceGenerator referenceGenerator,
+            EnquiryNotificationService notifications) {
         this.props = props;
         this.validator = validator;
         this.repository = repository;
@@ -54,6 +57,7 @@ public class EnquiryServiceImpl implements EnquiryService {
         this.clock = clock;
         this.rateLimiter = rateLimiter;
         this.referenceGenerator = referenceGenerator;
+        this.notifications = notifications;
     }
 
     @Override
@@ -102,6 +106,11 @@ public class EnquiryServiceImpl implements EnquiryService {
         }
         rateLimiter.record(clientAddress);
         log.info("Enquiry {} stored ({})", enquiry.getReference(), enquiry.getEnquiryType());
+        try {
+            notifications.enquiryStored(enquiry); // background; the enquiry is already committed (3.4)
+        } catch (RuntimeException e) {
+            log.warn("Emails for {} could not be queued ({})", enquiry.getReference(), e.getClass().getSimpleName());
+        }
         return new EnquirySubmission(enquiry.getReference(), false);
     }
 
