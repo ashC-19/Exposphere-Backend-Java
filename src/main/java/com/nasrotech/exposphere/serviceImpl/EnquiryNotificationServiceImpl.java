@@ -43,9 +43,10 @@ public class EnquiryNotificationServiceImpl implements EnquiryNotificationServic
     public void enquiryStored(Enquiry enquiry) {
         String reference = enquiry.getReference();
         List<String> team = props.getMail().getNotifyTo();
-        if (team == null || team.isEmpty()) {
+        if ((team == null || team.isEmpty()) && props.getMail().isEnabled()) {
             log.warn("No ENQUIRY_NOTIFY_TO recipients; notification for {} not sent", reference);
-        } else if (send("Notification", reference, () -> composer.notification(enquiry, team))) {
+        } else if (send("Notification", reference, () -> composer.notification(enquiry, team == null ? List.of() : team))) {
+            // In development (mail off) recipients are optional: the log still shows the notification.
             repository.markNotified(enquiry.getId(), clock.instant());
         }
         if (send("Acknowledgement", reference, () -> composer.acknowledgement(enquiry))) {

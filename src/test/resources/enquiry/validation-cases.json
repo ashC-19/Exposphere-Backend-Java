@@ -8,7 +8,8 @@
     "messageShort": "Tell us a little about your enquiry (at least 10 characters)",
     "messageLong": "Keep your message under 2,000 characters",
     "pastDate": "Choose a date from today onwards",
-    "tooLong": "Keep this under 150 characters"
+    "tooLong": "Keep this under 150 characters",
+    "consent": "Please agree to the Privacy Policy to send your enquiry"
   },
   "serviceSlugs": [
     "exhibitions-trade-shows",

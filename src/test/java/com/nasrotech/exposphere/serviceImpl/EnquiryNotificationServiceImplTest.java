@@ -84,8 +84,17 @@ class EnquiryNotificationServiceImplTest {
         verify(repository, never()).markAcknowledged(anyLong(), any());
     }
 
-    @Test // TC-3.4-08 related: no internal recipients configured → notification skipped with a warning, not a crash
+    @Test // TC-3.4-07: development without recipients still shows that a notification would have gone out
+    void developmentWithoutRecipientsStillLogsTheNotification() {
+        props.getMail().setNotifyTo(List.of());
+        when(mailer.send(any())).thenReturn(false);
+        service.enquiryStored(stored());
+        verify(mailer).send(argThat(m -> m.kind().equals("notification") && m.to().isEmpty()));
+    }
+
+    @Test // TC-3.4-08 related: real sending without recipients → notification skipped with a warning, not a crash
     void missingRecipientsSkipTheNotification(CapturedOutput output) {
+        props.getMail().setEnabled(true);
         props.getMail().setNotifyTo(List.of());
         when(mailer.send(any())).thenReturn(true);
         service.enquiryStored(stored());

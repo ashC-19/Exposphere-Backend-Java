@@ -33,11 +33,12 @@ public class EnquiryValidator {
             "messageShort", "Tell us a little about your enquiry (at least 10 characters)",
             "messageLong", "Keep your message under 2,000 characters",
             "pastDate", "Choose a date from today onwards",
-            "tooLong", "Keep this under 150 characters");
+            "tooLong", "Keep this under 150 characters",
+            "consent", "Please agree to the Privacy Policy to send your enquiry");
 
     static final String TYPE_MESSAGE = "Choose what your enquiry is about";
     static final String KEY_MESSAGE = "This form could not be sent. Please reload the page and try again.";
-    static final String CONSENT_MESSAGE = "Please agree to the Privacy Policy to send your enquiry";
+    static final String CONSENT_MESSAGE = MESSAGES.get("consent");
 
     /** The 8 services of the website, in the site's order. */
     public static final List<String> SERVICE_SLUGS = List.of(
