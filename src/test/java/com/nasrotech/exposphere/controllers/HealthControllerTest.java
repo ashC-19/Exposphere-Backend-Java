@@ -26,7 +26,7 @@ import com.nasrotech.exposphere.config.CorrelationIdFilter;
 /** Sub-modules 1.2/1.3: the public health endpoint (TC-1.2-01 to 05, 07; TC-1.3-07 on H2). */
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("local")
+@ActiveProfiles("test")
 class HealthControllerTest {
 
     private static final String HEALTH = "/api/v1/health";

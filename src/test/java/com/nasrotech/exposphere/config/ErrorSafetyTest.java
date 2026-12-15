@@ -36,7 +36,7 @@ import jakarta.validation.constraints.Email;
  */
 @SpringBootTest(properties = "logging.level.com.nasrotech.exposphere.config.GlobalExceptionHandler=DEBUG")
 @AutoConfigureMockMvc
-@ActiveProfiles("local")
+@ActiveProfiles("test")
 @ExtendWith(OutputCaptureExtension.class)
 @Import(ErrorSafetyTest.FailingController.class)
 class ErrorSafetyTest {

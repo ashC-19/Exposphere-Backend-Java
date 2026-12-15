@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /** Sub-module 1.6: browsers may call the API only from the configured frontends (TC-1.6-01 to 05). */
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("local")
+@ActiveProfiles("test")
 class CorsConfigTest {
 
     @Autowired

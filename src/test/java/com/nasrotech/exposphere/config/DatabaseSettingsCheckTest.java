@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 
-/** Sub-module 1.3: a missing database password stops startup with a clear message (TC-1.3-11). */
+/** Sub-modules 1.3 / 3.1: a missing or empty database password stops startup with a clear message (TC-1.3-11, TC-3.1-10). */
 class DatabaseSettingsCheckTest {
 
     @Test
@@ -41,12 +41,14 @@ class DatabaseSettingsCheckTest {
                 .hasMessageContaining("DB_PASSWORD is not set");
     }
 
-    @Test
-    void emptyPasswordIsAllowedForTheInMemoryLocalProfile() {
+    @Test // TC-3.1-10: H2 is gone, so an empty password is never acceptable
+    void emptyPasswordIsRejectedWhateverTheUrl() {
         MockEnvironment env = new MockEnvironment()
                 .withProperty("spring.datasource.url", "jdbc:h2:mem:exposphere")
                 .withProperty("spring.datasource.password", "");
 
-        assertThatCode(() -> DatabaseSettingsCheck.verify(env)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> DatabaseSettingsCheck.verify(env))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("DB_PASSWORD is not set");
     }
 }

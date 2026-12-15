@@ -26,7 +26,7 @@ import com.nasrotech.exposphere.config.CorrelationIdFilter;
 /** Sub-module 1.3: health when the database cannot be reached (TC-1.3-08, 09). */
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("local")
+@ActiveProfiles("test")
 @ExtendWith(OutputCaptureExtension.class)
 class HealthDatabaseDownTest {
 

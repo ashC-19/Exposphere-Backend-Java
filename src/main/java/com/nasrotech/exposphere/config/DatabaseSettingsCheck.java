@@ -31,9 +31,8 @@ public class DatabaseSettingsCheck {
         if (password != null && password.contains("${")) {
             throw new IllegalStateException(MESSAGE);
         }
-        // An empty password is only acceptable for the in-memory H2 database of the "local" profile.
-        String url = env.getProperty("spring.datasource.url", "");
-        if (url.startsWith("jdbc:postgresql:") && (password == null || password.isBlank())) {
+        // PostgreSQL is the only database (H2 removed in 3.1), so an empty password is never acceptable.
+        if (password == null || password.isBlank()) {
             throw new IllegalStateException(MESSAGE);
         }
     }

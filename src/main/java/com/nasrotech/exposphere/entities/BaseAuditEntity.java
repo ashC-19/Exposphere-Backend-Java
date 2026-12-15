@@ -1,6 +1,6 @@
 package com.nasrotech.exposphere.entities;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
@@ -11,7 +11,7 @@ import lombok.Setter;
 
 /**
  * Audit columns shared by every table. Extend this instead of repeating the four columns.
- * Timestamps are set automatically; createdBy / modifiedBy are for the service layer to fill
+ * Timestamps are set automatically, as UTC instants (timestamptz columns, sub-module 3.1); createdBy / modifiedBy are for the service layer to fill
  * with the calling user once the application has authentication.
  */
 @Getter
@@ -23,21 +23,21 @@ public abstract class BaseAuditEntity {
     private String createdBy;
 
     @Column(name = "created_on", nullable = false, updatable = false)
-    private LocalDateTime createdOn;
+    private Instant createdOn;
 
     @Column(name = "modified_by", length = 150)
     private String modifiedBy;
 
     @Column(name = "modified_on")
-    private LocalDateTime modifiedOn;
+    private Instant modifiedOn;
 
     @PrePersist
     void onCreate() {
-        this.createdOn = LocalDateTime.now();
+        this.createdOn = Instant.now();
     }
 
     @PreUpdate
     void onUpdate() {
-        this.modifiedOn = LocalDateTime.now();
+        this.modifiedOn = Instant.now();
     }
 }

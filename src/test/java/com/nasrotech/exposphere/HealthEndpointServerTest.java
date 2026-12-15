@@ -13,7 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 /** Sub-module 1.2: real HTTP calls against a running server, so the servlet context path is applied (TC-1.2-06). */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("local")
+@ActiveProfiles("test")
 class HealthEndpointServerTest {
 
     @Autowired

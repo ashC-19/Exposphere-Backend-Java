@@ -1,5 +1,8 @@
 package com.nasrotech.exposphere.config;
 
+import com.nasrotech.exposphere.utils.EnquiryReferenceGenerator;
+import java.security.SecureRandom;
+import java.time.Clock;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -21,5 +24,16 @@ public class AppConfig {
                 .setFieldMatchingEnabled(false)
                 .setMatchingStrategy(MatchingStrategies.STRICT);
         return modelMapper;
+    }
+
+    /** System clock in UTC; replaced in tests that need a fixed time. */
+    @Bean
+    public Clock clock() {
+        return Clock.systemUTC();
+    }
+
+    @Bean
+    public EnquiryReferenceGenerator enquiryReferenceGenerator(Clock clock) {
+        return new EnquiryReferenceGenerator(clock, new SecureRandom());
     }
 }

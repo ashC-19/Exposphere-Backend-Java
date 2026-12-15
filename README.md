@@ -10,14 +10,14 @@ application (`Exposphere-Admin`, port 3001) call this API. It runs on **port 808
 ## Prerequisites
 
 - JDK 21 (Maven is not needed; use the bundled wrapper `mvnw` / `mvnw.cmd`).
-- PostgreSQL 17 on port 5433, only for the default profile (see Local PostgreSQL below).
+- PostgreSQL 17 on port 5433 with the database `exposphere`, and PostgreSQL 15 on port 5432 with the test database `exposphere_test` (see Local PostgreSQL below).
 
 ## Run
 
-No setup needed with the `local` profile (in-memory H2):
+Set up the local PostgreSQL first (below), then:
 
 ```
-mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
+mvnw.cmd spring-boot:run
 ```
 
 - Health check: http://localhost:8080/api/v1/health
@@ -38,16 +38,21 @@ If the database does not answer `SELECT 1` within a few seconds it returns **503
 `{ "status": "DOWN", "database": "DOWN" }` and the message "ExpoSphere API is running but the database is unavailable".
 The database error is logged on the server only (exception type, no connection details).
 
-## Local PostgreSQL (default profile)
+## Local PostgreSQL
 
-Uses PostgreSQL 17 on port **5433** (PostgreSQL 15 on 5432 is not used). One-time setup:
+The application uses PostgreSQL 17 on port **5433**; the tests use the database `exposphere_test` on the local
+PostgreSQL 15 server, port **5432** (owner decision 2026-12-15). Both must accept `DB_USERNAME` / `DB_PASSWORD`. One-time setup:
 
 1. Create the database and its user. psql asks for the `postgres` password, then for a new password for `exposphere_app`:
    ```
    & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -h localhost -p 5433 -U postgres -f db\local-setup.sql
    ```
 2. Copy `.env.example` to `.env` and set `DB_PASSWORD` to the password you chose. `.env` is git-ignored.
-3. Run without a profile: `mvnw.cmd spring-boot:run`. Flyway applies the migrations on startup.
+3. Create the test database on PostgreSQL 15 (tests never use `exposphere`):
+   ```
+   & "C:\Program Files\PostgreSQL\15\bin\psql.exe" -h localhost -p 5432 -U postgres -f db\test-setup.sql
+   ```
+4. Run: `mvnw.cmd spring-boot:run`. Flyway applies the migrations on startup.
 
 Settings come from real environment variables first, then `.env`, then these defaults:
 
@@ -63,13 +68,14 @@ Settings come from real environment variables first, then `.env`, then these def
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:3001` | Frontends allowed to call the API from a browser: exact origins, comma-separated. A wildcard (`*`) stops startup; other origins get 403 |
 | `API_SERVER_URL` | empty | Public URL shown in Swagger (e.g. a gateway) |
 | `API_DESCRIPTION`, `API_VERSION`, `API_CONTACT_NAME`, `API_CONTACT_EMAIL` | | Swagger metadata |
-| `MAX_UPLOAD_SIZE` | `25MB` | Multipart limit |
+| `DB_TEST_URL` | `jdbc:postgresql://localhost:5432/exposphere_test` | Tests only: the test database (same user and password) |
 
 ### Schema changes (Flyway)
 
 - Every change is a new SQL file in `src/main/resources/db/migration`, named `V<next number>__<what_it_does>.sql`
-  (e.g. `V2__create_enquiry.sql`). Never edit a migration that has already run; add a new one.
-- `V1__baseline.sql` creates nothing: it marks the starting point.
+  (e.g. `V3__add_enquiry_history.sql`). Never edit a migration that has already run; add a new one.
+- `V1__baseline.sql` creates nothing: it marks the starting point. `V2__create_enquiries.sql` creates the
+  `enquiries` table (references `EXP-YYMM-XXXXXX`, UTC `timestamptz` times, database-level checks).
 - Hibernate only validates (`ddl-auto=validate`) in every profile; it never changes tables itself.
 
 ## Test
@@ -78,8 +84,10 @@ Settings come from real environment variables first, then `.env`, then these def
 mvnw.cmd test
 ```
 
-Most tests run against H2 and need no external services. `PostgresIntegrationTest` also checks the real
-local database; it runs when `DB_PASSWORD` is set (in `.env` or the environment) and is skipped otherwise.
+Every test that needs a database runs on the local PostgreSQL 15 database **`exposphere_test`**, port 5432 (profile `test`,
+`src/test/resources/application-test.properties`) with the same `DB_USERNAME` / `DB_PASSWORD` as the application,
+so the real dialect and the Flyway migrations are tested. The development database `exposphere` is never touched.
+Enquiry tests roll back their changes. Without `DB_PASSWORD` the suite stops with a clear message.
 
 ## Structure
 

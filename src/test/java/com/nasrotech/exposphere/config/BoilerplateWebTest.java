@@ -42,7 +42,7 @@ import jakarta.validation.constraints.NotBlank;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("local")
+@ActiveProfiles("test")
 @Import(BoilerplateWebTest.ProbeController.class)
 class BoilerplateWebTest {
 
