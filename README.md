@@ -10,7 +10,7 @@ application (`Exposphere-Admin`, port 3001) call this API. It runs on **port 808
 ## Prerequisites
 
 - JDK 21 (Maven is not needed; use the bundled wrapper `mvnw` / `mvnw.cmd`).
-- PostgreSQL 17 on port 5433 with the database `exposphere`, and PostgreSQL 15 on port 5432 with the test database `exposphere_test` (see Local PostgreSQL below).
+- PostgreSQL 17 on port 5433 with the databases `exposphere` and `exposphere_test` (see Local PostgreSQL below).
 
 ## Run
 
@@ -40,17 +40,17 @@ The database error is logged on the server only (exception type, no connection d
 
 ## Local PostgreSQL
 
-The application uses PostgreSQL 17 on port **5433**; the tests use the database `exposphere_test` on the local
-PostgreSQL 15 server, port **5432** (owner decision 2026-12-15). Both must accept `DB_USERNAME` / `DB_PASSWORD`. One-time setup:
+Uses PostgreSQL 17 on port **5433** for both the application (`exposphere`) and the tests (`exposphere_test`).
+PostgreSQL 15 on 5432 is not used. One-time setup:
 
 1. Create the database and its user. psql asks for the `postgres` password, then for a new password for `exposphere_app`:
    ```
    & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -h localhost -p 5433 -U postgres -f db\local-setup.sql
    ```
 2. Copy `.env.example` to `.env` and set `DB_PASSWORD` to the password you chose. `.env` is git-ignored.
-3. Create the test database on PostgreSQL 15 (tests never use `exposphere`):
+3. Create the test database (tests never use `exposphere`):
    ```
-   & "C:\Program Files\PostgreSQL\15\bin\psql.exe" -h localhost -p 5432 -U postgres -f db\test-setup.sql
+   & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -h localhost -p 5433 -U postgres -f db\test-setup.sql
    ```
 4. Run: `mvnw.cmd spring-boot:run`. Flyway applies the migrations on startup.
 
@@ -68,7 +68,7 @@ Settings come from real environment variables first, then `.env`, then these def
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:3001` | Frontends allowed to call the API from a browser: exact origins, comma-separated. A wildcard (`*`) stops startup; other origins get 403 |
 | `API_SERVER_URL` | empty | Public URL shown in Swagger (e.g. a gateway) |
 | `API_DESCRIPTION`, `API_VERSION`, `API_CONTACT_NAME`, `API_CONTACT_EMAIL` | | Swagger metadata |
-| `DB_TEST_URL` | `jdbc:postgresql://localhost:5432/exposphere_test` | Tests only: the test database (same user and password) |
+| `DB_TEST_URL` | `jdbc:postgresql://localhost:5433/exposphere_test` | Tests only: the test database (same user and password) |
 
 ### Schema changes (Flyway)
 
@@ -84,7 +84,7 @@ Settings come from real environment variables first, then `.env`, then these def
 mvnw.cmd test
 ```
 
-Every test that needs a database runs on the local PostgreSQL 15 database **`exposphere_test`**, port 5432 (profile `test`,
+Every test that needs a database runs on the local PostgreSQL 17 database **`exposphere_test`**, port 5433 (profile `test`,
 `src/test/resources/application-test.properties`) with the same `DB_USERNAME` / `DB_PASSWORD` as the application,
 so the real dialect and the Flyway migrations are tested. The development database `exposphere` is never touched.
 Enquiry tests roll back their changes. Without `DB_PASSWORD` the suite stops with a clear message.

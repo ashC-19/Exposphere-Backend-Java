@@ -39,8 +39,9 @@ class PostgresIntegrationTest {
         // The user is whatever is configured (exposphere_app recommended; postgres accepted locally for now)
         assertThat(jdbcTemplate.queryForObject("SELECT current_user", String.class))
                 .isEqualTo(env.getProperty("spring.datasource.username"));
-        // Owner decision 2026-12-15: tests use the PostgreSQL 15 server on port 5432
-        assertThat(jdbcTemplate.queryForObject("SHOW port", String.class)).isEqualTo("5432");
+        // Owner decision 2026-12-16: app and tests on PostgreSQL 17, port 5433
+        assertThat(jdbcTemplate.queryForObject("SHOW port", String.class)).isEqualTo("5433");
+        assertThat(jdbcTemplate.queryForObject("SHOW server_version", String.class)).startsWith("17");
     }
 
     @Test // TC-1.3-04, TC-3.1-01
