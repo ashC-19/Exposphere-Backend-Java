@@ -1,0 +1,511 @@
+{
+  "_comment": "Shared enquiry validation cases (Phase 3, R-7). Master: exposphere-web/src/lib/enquiry/validation-cases.json. An identical copy lives in exposphere-backend/src/test/resources/enquiry/validation-cases.json; tests on both sides fail if they drift. Dates are far from 'today' on purpose; the server's one-day tolerance is tested separately.",
+  "messages": {
+    "fullName": "Enter your full name",
+    "email": "Enter a valid email address, like name@company.com",
+    "phone": "Enter a valid phone number, or leave it blank",
+    "organisationRequired": "Enter your organisation's name",
+    "messageShort": "Tell us a little about your enquiry (at least 10 characters)",
+    "messageLong": "Keep your message under 2,000 characters",
+    "pastDate": "Choose a date from today onwards",
+    "tooLong": "Keep this under 150 characters"
+  },
+  "serviceSlugs": [
+    "exhibitions-trade-shows",
+    "corporate-events",
+    "luxury-weddings",
+    "concerts-entertainment",
+    "brand-activations",
+    "festival-cultural-events",
+    "fashion-shows",
+    "sports-events"
+  ],
+  "today": "2026-12-15",
+  "cases": [
+    {
+      "name": "minimal general enquiry",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": true
+    },
+    {
+      "name": "event with every event field",
+      "input": {
+        "enquiryType": "event",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "phone": "+91 (22) 4000-1234",
+        "organisation": "Sample Co.",
+        "service": "corporate-events",
+        "eventDate": "2030-03-14",
+        "eventLocation": "Mumbai",
+        "audienceSize": "200–300",
+        "budget": "₹10–15 lakh"
+      },
+      "valid": true
+    },
+    {
+      "name": "proposal with service, budget and deadline",
+      "input": {
+        "enquiryType": "proposal",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "service": "brand-activations",
+        "budget": "Under ₹5 lakh",
+        "proposalDeadline": "2030-01-31"
+      },
+      "valid": true
+    },
+    {
+      "name": "existing project with reference",
+      "input": {
+        "enquiryType": "existing-project",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "projectReference": "Annual summit 2026"
+      },
+      "valid": true
+    },
+    {
+      "name": "partnership with organisation and type",
+      "input": {
+        "enquiryType": "partnership",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "organisation": "Sample Partners LLP",
+        "partnershipType": "Sponsorship"
+      },
+      "valid": true
+    },
+    {
+      "name": "values are trimmed before checking",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "   Asha Rao   ",
+        "email": "  asha@example.com  ",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": true
+    },
+    {
+      "name": "unknown service slug is dropped, not an error",
+      "input": {
+        "enquiryType": "event",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "service": "space-tourism"
+      },
+      "valid": true
+    },
+    {
+      "name": "name of 2 characters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Al",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": true
+    },
+    {
+      "name": "name of 100 characters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": true
+    },
+    {
+      "name": "message of 10 characters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "0123456789"
+      },
+      "valid": true
+    },
+    {
+      "name": "message of 2000 characters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+      },
+      "valid": true
+    },
+    {
+      "name": "phone with 7 digits",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "phone": "123 4567"
+      },
+      "valid": true
+    },
+    {
+      "name": "phone with 15 digits",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "phone": "+123 456 789 012 345"
+      },
+      "valid": true
+    },
+    {
+      "name": "organisation of 150 characters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "organisation": "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      },
+      "valid": true
+    },
+    {
+      "name": "name of 1 character",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "A",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": false,
+      "errors": {
+        "fullName": "fullName"
+      }
+    },
+    {
+      "name": "name of 101 characters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": false,
+      "errors": {
+        "fullName": "fullName"
+      }
+    },
+    {
+      "name": "blank name",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "   ",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": false,
+      "errors": {
+        "fullName": "fullName"
+      }
+    },
+    {
+      "name": "email without @",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha.example.com",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": false,
+      "errors": {
+        "email": "email"
+      }
+    },
+    {
+      "name": "email with a one-letter ending",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.c",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": false,
+      "errors": {
+        "email": "email"
+      }
+    },
+    {
+      "name": "email with a space",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha rao@example.com",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": false,
+      "errors": {
+        "email": "email"
+      }
+    },
+    {
+      "name": "email longer than 254 characters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com",
+        "message": "We would like to plan a launch event."
+      },
+      "valid": false,
+      "errors": {
+        "email": "email"
+      }
+    },
+    {
+      "name": "phone with letters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "phone": "98200 ABC 00"
+      },
+      "valid": false,
+      "errors": {
+        "phone": "phone"
+      }
+    },
+    {
+      "name": "phone with 6 digits",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "phone": "123 456"
+      },
+      "valid": false,
+      "errors": {
+        "phone": "phone"
+      }
+    },
+    {
+      "name": "phone with 16 digits",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "phone": "1234567890123456"
+      },
+      "valid": false,
+      "errors": {
+        "phone": "phone"
+      }
+    },
+    {
+      "name": "partnership without organisation",
+      "input": {
+        "enquiryType": "partnership",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "partnershipType": "Sponsorship"
+      },
+      "valid": false,
+      "errors": {
+        "organisation": "organisationRequired"
+      }
+    },
+    {
+      "name": "organisation of 151 characters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "organisation": "ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      },
+      "valid": false,
+      "errors": {
+        "organisation": "tooLong"
+      }
+    },
+    {
+      "name": "message of 9 characters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "012345678"
+      },
+      "valid": false,
+      "errors": {
+        "message": "messageShort"
+      }
+    },
+    {
+      "name": "message of 10 characters only after trimming spaces",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "   short    "
+      },
+      "valid": false,
+      "errors": {
+        "message": "messageShort"
+      }
+    },
+    {
+      "name": "message of 2001 characters",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+      },
+      "valid": false,
+      "errors": {
+        "message": "messageLong"
+      }
+    },
+    {
+      "name": "event date in the past",
+      "input": {
+        "enquiryType": "event",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "eventDate": "2020-01-01"
+      },
+      "valid": false,
+      "errors": {
+        "eventDate": "pastDate"
+      }
+    },
+    {
+      "name": "event date in another format",
+      "input": {
+        "enquiryType": "event",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "eventDate": "14/03/2030"
+      },
+      "valid": false,
+      "errors": {
+        "eventDate": "pastDate"
+      }
+    },
+    {
+      "name": "proposal deadline in the past",
+      "input": {
+        "enquiryType": "proposal",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "proposalDeadline": "2020-01-01"
+      },
+      "valid": false,
+      "errors": {
+        "proposalDeadline": "pastDate"
+      }
+    },
+    {
+      "name": "event location of 151 characters",
+      "input": {
+        "enquiryType": "event",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "eventLocation": "lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll"
+      },
+      "valid": false,
+      "errors": {
+        "eventLocation": "tooLong"
+      }
+    },
+    {
+      "name": "audience size of 151 characters",
+      "input": {
+        "enquiryType": "event",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "audienceSize": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "valid": false,
+      "errors": {
+        "audienceSize": "tooLong"
+      }
+    },
+    {
+      "name": "budget of 151 characters",
+      "input": {
+        "enquiryType": "proposal",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "budget": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "valid": false,
+      "errors": {
+        "budget": "tooLong"
+      }
+    },
+    {
+      "name": "project reference of 151 characters",
+      "input": {
+        "enquiryType": "existing-project",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "projectReference": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+      },
+      "valid": false,
+      "errors": {
+        "projectReference": "tooLong"
+      }
+    },
+    {
+      "name": "partnership type of 151 characters",
+      "input": {
+        "enquiryType": "partnership",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "organisation": "Sample Partners LLP",
+        "partnershipType": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"
+      },
+      "valid": false,
+      "errors": {
+        "partnershipType": "tooLong"
+      }
+    },
+    {
+      "name": "several errors at once",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "A",
+        "email": "nope",
+        "message": "short"
+      },
+      "valid": false,
+      "errors": {
+        "fullName": "fullName",
+        "email": "email",
+        "message": "messageShort"
+      }
+    }
+  ]
+}

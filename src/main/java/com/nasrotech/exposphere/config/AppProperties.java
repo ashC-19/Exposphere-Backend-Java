@@ -18,6 +18,7 @@ public class AppProperties {
 
     private OpenApi openapi = new OpenApi();
     private Cors cors = new Cors();
+    private Enquiries enquiries = new Enquiries();
 
     @Getter
     @Setter
@@ -37,5 +38,16 @@ public class AppProperties {
         /** Exact origins only (scheme, host and port). Wildcards are rejected at startup by WebConfig. */
         private List<String> allowedOrigins = List.of("http://localhost:3000", "http://localhost:3001");
         private List<String> allowedMethods = List.of("GET", "POST", "PUT", "DELETE", "OPTIONS");
+    }
+
+    @Getter
+    @Setter
+    public static class Enquiries {
+        /** Real online enquiries (ENQUIRIES_ENABLED). Off until the Privacy Policy is approved (Q-3.5-1). */
+        private boolean enabled = false;
+        /** Version of the Privacy Policy the visitor agrees to; stamped by the server on every enquiry (R-3). */
+        private String privacyPolicyVersion = "draft-2026-12";
+        /** Largest accepted request body for POST /api/v1/enquiries, in bytes. */
+        private int maxRequestBytes = 16 * 1024;
     }
 }

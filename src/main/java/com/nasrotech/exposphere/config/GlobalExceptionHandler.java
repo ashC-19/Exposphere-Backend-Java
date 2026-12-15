@@ -5,10 +5,12 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -22,6 +24,8 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.nasrotech.exposphere.enums.ErrorCode;
 import com.nasrotech.exposphere.exceptions.BusinessException;
+import com.nasrotech.exposphere.exceptions.EnquiriesUnavailableException;
+import com.nasrotech.exposphere.exceptions.EnquiryValidationException;
 import com.nasrotech.exposphere.exceptions.ResourceNotFoundException;
 import com.nasrotech.exposphere.models.BaseResponse;
 import com.nasrotech.exposphere.utils.ResponseBuilder;
@@ -132,10 +136,37 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<BaseResponse> handleDataIntegrity(
             DataIntegrityViolationException ex, HttpServletRequest request) {
-        // The database message stays in the log; clients only get a generic description.
-        log.warn("Data integrity violation", ex);
+        // The database message can quote the rejected values (personal data), so only the constraint name is logged.
+        log.warn("Data integrity violation (constraint: {})", constraintName(ex));
         return single(HttpStatus.CONFLICT, "Conflict",
                 item(ErrorCode.DATA_INTEGRITY, "The request conflicts with existing data", request));
+    }
+
+    // Enquiry form fields: one item per field with the form's message; values are never echoed or logged.
+    @ExceptionHandler(EnquiryValidationException.class)
+    public ResponseEntity<BaseResponse> handleEnquiryValidation(
+            EnquiryValidationException ex, HttpServletRequest request) {
+        List<Map<String, Object>> errors = ex.getFieldErrors().entrySet().stream()
+                .map(e -> item(ErrorCode.VALIDATION_ERROR, e.getValue(), e.getKey(), null, request))
+                .toList();
+        log.info("Enquiry rejected; invalid fields: {}", ex.getFieldErrors().keySet());
+        return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", errors);
+    }
+
+    @ExceptionHandler(EnquiriesUnavailableException.class)
+    public ResponseEntity<BaseResponse> handleEnquiriesUnavailable(
+            EnquiriesUnavailableException ex, HttpServletRequest request) {
+        return single(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable",
+                item(ErrorCode.ENQUIRIES_UNAVAILABLE, ex.getMessage(), request));
+    }
+
+    // The database cannot be reached: 503 without any connection details.
+    @ExceptionHandler({ DataAccessResourceFailureException.class, CannotCreateTransactionException.class })
+    public ResponseEntity<BaseResponse> handleDatabaseUnavailable(Exception ex, HttpServletRequest request) {
+        log.warn("Database unavailable ({})", ex.getClass().getSimpleName());
+        return single(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable",
+                item(ErrorCode.SERVICE_UNAVAILABLE, "This service is temporarily unavailable. Please try again later.",
+                        request));
     }
 
     @ExceptionHandler(BusinessException.class)
@@ -171,6 +202,16 @@ public class GlobalExceptionHandler {
      */
     private List<Object> fieldNames(List<Map<String, Object>> errors) {
         return errors.stream().map(e -> e.getOrDefault("field", "?")).toList();
+    }
+
+    /** The violated constraint's name, or "unknown"; never the database message. */
+    private static String constraintName(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof org.hibernate.exception.ConstraintViolationException cve && cve.getConstraintName() != null) {
+                return cve.getConstraintName();
+            }
+        }
+        return "unknown";
     }
 
     private String propertyName(ConstraintViolation<?> cv) {
