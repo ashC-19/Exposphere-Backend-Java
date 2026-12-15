@@ -40,12 +40,16 @@ class EnquiryReferenceGeneratorTest {
         }
     }
 
-    @Test // TC-3.1-05
-    void tenThousandReferencesAreAllDifferent() {
+    @Test // TC-3.1-05 (revised 2026-12-16)
+    void tenThousandReferencesAreAlmostAllDifferent() {
+        // 32^6 (about 1.07 billion) codes per month. Among 10,000 random ones a single repeat happens about 5% of the
+        // time (birthday effect), which is why EnquiryReferenceService retries and the database refuses duplicates.
+        // More than 3 repeats would mean the randomness is broken (chance by luck: about one in a million).
         EnquiryReferenceGenerator generator = at("2026-12-15T10:00:00Z");
         Set<String> seen = new HashSet<>();
         for (int i = 0; i < 10_000; i++) {
-            assertThat(seen.add(generator.next())).as("duplicate reference").isTrue();
+            seen.add(generator.next());
         }
+        assertThat(seen).hasSizeGreaterThanOrEqualTo(9_997);
     }
 }

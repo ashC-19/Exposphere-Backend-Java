@@ -67,6 +67,14 @@ public class EnquiryRequest {
             requiredMode = Schema.RequiredMode.REQUIRED)
     private Boolean consent;
 
+    @Schema(description = "Spam trap: a hidden field people never see. Must be empty; when filled the enquiry is "
+            + "quietly dropped (3.3)", example = "")
+    private String website;
+
+    @Schema(description = "How long the form was open before sending, in milliseconds. Under 3,000 the visitor is "
+            + "asked to send again (3.3)", example = "45000", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Long fillTimeMs;
+
     /**
      * Refuses any property not declared above (e.g. a client-chosen privacyPolicyVersion, R-3). The application
      * otherwise ignores unknown JSON properties, so this is explicit. Becomes 400 REQ_001.

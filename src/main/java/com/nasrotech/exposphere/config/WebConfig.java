@@ -36,7 +36,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedOrigins(cors.getAllowedOrigins().stream().map(String::trim).toArray(String[]::new))
                 .allowedMethods(cors.getAllowedMethods().toArray(String[]::new))
                 .allowedHeaders("*")
-                .exposedHeaders(CorrelationIdFilter.HDR, "X-Total-Elements", "X-Total-Pages", "X-Page", "X-Size")
+                .exposedHeaders(CorrelationIdFilter.HDR, "Retry-After", "X-Total-Elements", "X-Total-Pages", "X-Page", "X-Size")
                 .allowCredentials(false);
     }
 }

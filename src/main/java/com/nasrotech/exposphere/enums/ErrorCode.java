@@ -20,6 +20,7 @@ public enum ErrorCode {
     BUSINESS_RULE("BUS_400"),
     INTERNAL_ERROR("GEN_500"),
     SERVICE_UNAVAILABLE("GEN_503"),
+    SUBMITTED_TOO_FAST("ENQ_400"),
     ENQUIRIES_UNAVAILABLE("ENQ_503");
 
     private final String code;

@@ -1,8 +1,10 @@
 package com.nasrotech.exposphere.config;
 
+import com.nasrotech.exposphere.utils.EnquiryRateLimiter;
 import com.nasrotech.exposphere.utils.EnquiryReferenceGenerator;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -30,6 +32,13 @@ public class AppConfig {
     @Bean
     public Clock clock() {
         return Clock.systemUTC();
+    }
+
+    @Bean
+    public EnquiryRateLimiter enquiryRateLimiter(Clock clock, AppProperties props) {
+        AppProperties.Enquiries limits = props.getEnquiries();
+        return new EnquiryRateLimiter(clock, limits.getLimitPerTenMinutes(), Duration.ofMinutes(10),
+                limits.getLimitPerDay(), Duration.ofDays(1));
     }
 
     @Bean

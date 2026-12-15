@@ -49,5 +49,10 @@ public class AppProperties {
         private String privacyPolicyVersion = "draft-2026-12";
         /** Largest accepted request body for POST /api/v1/enquiries, in bytes. */
         private int maxRequestBytes = 16 * 1024;
+        /** Shortest time a person needs to fill in the form; faster submissions are asked to send again (R-2). */
+        private long minFillTimeMs = 3_000;
+        /** Per-address limits (3.3): enquiries per short window and per day. */
+        private int limitPerTenMinutes = 5;
+        private int limitPerDay = 20;
     }
 }

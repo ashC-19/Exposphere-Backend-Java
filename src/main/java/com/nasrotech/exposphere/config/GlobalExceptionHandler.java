@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -27,6 +28,8 @@ import com.nasrotech.exposphere.exceptions.BusinessException;
 import com.nasrotech.exposphere.exceptions.EnquiriesUnavailableException;
 import com.nasrotech.exposphere.exceptions.EnquiryValidationException;
 import com.nasrotech.exposphere.exceptions.ResourceNotFoundException;
+import com.nasrotech.exposphere.exceptions.SubmittedTooFastException;
+import com.nasrotech.exposphere.exceptions.TooManyEnquiriesException;
 import com.nasrotech.exposphere.models.BaseResponse;
 import com.nasrotech.exposphere.utils.ResponseBuilder;
 
@@ -151,6 +154,26 @@ public class GlobalExceptionHandler {
                 .toList();
         log.info("Enquiry rejected; invalid fields: {}", ex.getFieldErrors().keySet());
         return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", errors);
+    }
+
+    @ExceptionHandler(TooManyEnquiriesException.class)
+    public ResponseEntity<BaseResponse> handleTooManyEnquiries(
+            TooManyEnquiriesException ex, HttpServletRequest request) {
+        long seconds = Math.max(1, (ex.getRetryAfter().toMillis() + 999) / 1000);
+        long minutes = (seconds + 59) / 60;
+        String wait = minutes >= 120 ? ((minutes + 59) / 60) + " hours" : minutes == 1 ? "1 minute" : minutes + " minutes";
+        ResponseEntity<BaseResponse> response = single(HttpStatus.TOO_MANY_REQUESTS, "Too many requests",
+                item(ErrorCode.RATE_LIMITED,
+                        "You have sent several enquiries in a short time. Please try again in " + wait + ".", request));
+        return ResponseEntity.status(response.getStatusCode())
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
+                .body(response.getBody());
+    }
+
+    @ExceptionHandler(SubmittedTooFastException.class)
+    public ResponseEntity<BaseResponse> handleTooFast(SubmittedTooFastException ex, HttpServletRequest request) {
+        return single(HttpStatus.BAD_REQUEST, "Please send again",
+                item(ErrorCode.SUBMITTED_TOO_FAST, ex.getMessage(), request));
     }
 
     @ExceptionHandler(EnquiriesUnavailableException.class)

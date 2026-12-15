@@ -72,11 +72,18 @@ class EnquiryControllerTest {
         body.put("message", "We would like to plan a product launch for our partners.");
         body.put("idempotencyKey", UUID.randomUUID().toString());
         body.put("consent", true);
+        body.put("website", ""); // honeypot left empty, as by a person (3.3)
+        body.put("fillTimeMs", 8_000); // form open for 8 seconds (3.3)
         return body;
     }
 
     private ResultActions send(Object body) throws Exception {
-        return mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)));
+        String address = "10.8." + (int) (Math.random() * 250) + "." + (int) (Math.random() * 250);
+        return mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body))
+                .with(r -> {
+                    r.setRemoteAddr(address); // own address per request, so the 3.3 rate limit does not interfere
+                    return r;
+                }));
     }
 
     private Enquiry stored(String reference) {

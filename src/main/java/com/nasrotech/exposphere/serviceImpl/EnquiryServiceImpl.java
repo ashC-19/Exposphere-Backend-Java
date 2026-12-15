@@ -3,14 +3,19 @@ package com.nasrotech.exposphere.serviceImpl;
 import com.nasrotech.exposphere.config.AppProperties;
 import com.nasrotech.exposphere.entities.Enquiry;
 import com.nasrotech.exposphere.exceptions.EnquiriesUnavailableException;
+import com.nasrotech.exposphere.exceptions.SubmittedTooFastException;
+import com.nasrotech.exposphere.exceptions.TooManyEnquiriesException;
 import com.nasrotech.exposphere.models.EnquiryRequest;
 import com.nasrotech.exposphere.models.EnquirySubmission;
 import com.nasrotech.exposphere.models.ValidatedEnquiry;
 import com.nasrotech.exposphere.repositories.EnquiryRepository;
 import com.nasrotech.exposphere.service.EnquiryReferenceService;
 import com.nasrotech.exposphere.service.EnquiryService;
+import com.nasrotech.exposphere.utils.EnquiryRateLimiter;
+import com.nasrotech.exposphere.utils.EnquiryReferenceGenerator;
 import com.nasrotech.exposphere.utils.EnquiryValidator;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Optional;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
@@ -20,7 +25,9 @@ import org.springframework.stereotype.Service;
 
 /**
  * Stores enquiries. Not @Transactional on purpose: saveAndFlush commits in its own transaction, so once it returns
- * the enquiry is safely stored (follow-up work such as emails can rely on that). Logs only the reference (X3-1).
+ * the enquiry is safely stored (follow-up work such as emails can rely on that). Logs only the reference, never
+ * personal data or the client address (X3-1). Only stored enquiries and spam attempts count towards the rate limit,
+ * so a person correcting mistakes is never blocked.
  */
 @Service
 public class EnquiryServiceImpl implements EnquiryService {
@@ -33,21 +40,44 @@ public class EnquiryServiceImpl implements EnquiryService {
     private final EnquiryReferenceService referenceService;
     private final ModelMapper modelMapper;
     private final Clock clock;
+    private final EnquiryRateLimiter rateLimiter;
+    private final EnquiryReferenceGenerator referenceGenerator;
 
     public EnquiryServiceImpl(AppProperties props, EnquiryValidator validator, EnquiryRepository repository,
-            EnquiryReferenceService referenceService, ModelMapper modelMapper, Clock clock) {
+            EnquiryReferenceService referenceService, ModelMapper modelMapper, Clock clock,
+            EnquiryRateLimiter rateLimiter, EnquiryReferenceGenerator referenceGenerator) {
         this.props = props;
         this.validator = validator;
         this.repository = repository;
         this.referenceService = referenceService;
         this.modelMapper = modelMapper;
         this.clock = clock;
+        this.rateLimiter = rateLimiter;
+        this.referenceGenerator = referenceGenerator;
     }
 
     @Override
-    public EnquirySubmission submit(EnquiryRequest request) {
-        if (!props.getEnquiries().isEnabled()) {
+    public EnquirySubmission submit(EnquiryRequest request, String clientAddress) {
+        AppProperties.Enquiries settings = props.getEnquiries();
+        if (!settings.isEnabled()) {
             throw new EnquiriesUnavailableException();
+        }
+        Optional<Duration> wait = rateLimiter.retryAfter(clientAddress);
+        if (wait.isPresent()) {
+            log.warn("Enquiry rate limit reached");
+            throw new TooManyEnquiriesException(wait.get());
+        }
+        if (request.getWebsite() != null && !request.getWebsite().isBlank()) {
+            // A bot filled the hidden field: answer as if accepted so it learns nothing; store and send nothing.
+            rateLimiter.record(clientAddress);
+            log.warn("Spam dropped (honeypot)");
+            return new EnquirySubmission(referenceGenerator.next(), false);
+        }
+        Long fillTime = request.getFillTimeMs();
+        if (fillTime == null || fillTime < settings.getMinFillTimeMs()) {
+            rateLimiter.record(clientAddress);
+            log.info("Enquiry sent too fast; visitor asked to send again");
+            throw new SubmittedTooFastException();
         }
         ValidatedEnquiry data = validator.validate(request);
 
@@ -70,6 +100,7 @@ public class EnquiryServiceImpl implements EnquiryService {
             }
             throw e;
         }
+        rateLimiter.record(clientAddress);
         log.info("Enquiry {} stored ({})", enquiry.getReference(), enquiry.getEnquiryType());
         return new EnquirySubmission(enquiry.getReference(), false);
     }
