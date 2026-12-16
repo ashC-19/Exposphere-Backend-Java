@@ -177,9 +177,9 @@ class EnquiryRepositoryTest {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    @Test // TC-3.1-02: Phase 4 widens the statuses
+    @Test // TC-3.1-02; statuses widened in 4.2 (V4), a value outside them is still refused
     void unknownStatusIsRejected() {
-        assertThatThrownBy(() -> insertRaw("EXP-2612-STATXX", "EVENT", "CLOSED", "Asha", "a@b.co", "Hello there", true))
+        assertThatThrownBy(() -> insertRaw("EXP-2612-STATXX", "EVENT", "WON", "Asha", "a@b.co", "Hello there", true))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

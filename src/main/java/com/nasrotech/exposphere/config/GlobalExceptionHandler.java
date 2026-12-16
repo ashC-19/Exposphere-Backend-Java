@@ -27,6 +27,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.nasrotech.exposphere.enums.ErrorCode;
 import com.nasrotech.exposphere.exceptions.BusinessException;
+import com.nasrotech.exposphere.exceptions.ConflictException;
 import com.nasrotech.exposphere.exceptions.EnquiriesUnavailableException;
 import com.nasrotech.exposphere.exceptions.EnquiryValidationException;
 import com.nasrotech.exposphere.exceptions.FieldValidationException;
@@ -234,6 +235,19 @@ public class GlobalExceptionHandler {
         return single(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable",
                 item(ErrorCode.SERVICE_UNAVAILABLE, "This service is temporarily unavailable. Please try again later.",
                         request));
+    }
+
+    // A duplicate, or a change based on an old version of the record (4.2).
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<BaseResponse> handleConflict(ConflictException ex, HttpServletRequest request) {
+        return single(HttpStatus.CONFLICT, "Conflict", item(ex.getErrorCode(), ex.getMessage(), request));
+    }
+
+    // Two people saved the same record at the same moment: the database version check caught it.
+    @ExceptionHandler(org.springframework.orm.ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<BaseResponse> handleOptimisticLock(Exception ex, HttpServletRequest request) {
+        return single(HttpStatus.CONFLICT, "Conflict", item(ErrorCode.CONCURRENT_CHANGE,
+                "Someone else changed this record. Reload it and try again.", request));
     }
 
     @ExceptionHandler(BusinessException.class)

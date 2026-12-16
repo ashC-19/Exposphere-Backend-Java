@@ -1,6 +1,10 @@
 package com.nasrotech.exposphere.enums;
 
-/** Enquiry status. Phase 3 only creates NEW enquiries; Phase 4 adds the admin workflow statuses. */
+/** Enquiry status (Q-4.2-1). Allowed moves are in EnquiryWorkflow. Stored by name: never rename, only add. */
 public enum EnquiryStatus {
-    NEW
+    NEW,
+    IN_PROGRESS,
+    CONTACTED,
+    CLOSED,
+    SPAM
 }

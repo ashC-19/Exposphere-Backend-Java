@@ -4,13 +4,30 @@ import com.nasrotech.exposphere.entities.Enquiry;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
-public interface EnquiryRepository extends JpaRepository<Enquiry, Long> {
+public interface EnquiryRepository extends JpaRepository<Enquiry, Long>, JpaSpecificationExecutor<Enquiry> {
+
+    Optional<Enquiry> findByReference(String reference);
+
+    /** The admin list (4.2): loads the assignee in the same query (no query per row). */
+    @Override
+    @EntityGraph(attributePaths = "assignedTo")
+    Page<Enquiry> findAll(Specification<Enquiry> spec, Pageable pageable);
+
+    /** Retention purge (Q-4.2-3): history and notes go with each enquiry (ON DELETE CASCADE). */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from Enquiry e where e.createdOn < :before")
+    int deleteReceivedBefore(@Param("before") Instant before);
 
     boolean existsByReference(String reference);
 

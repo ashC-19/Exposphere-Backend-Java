@@ -8,8 +8,12 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -94,4 +98,16 @@ public class Enquiry extends BaseAuditEntity {
 
     @Column(name = "acknowledged_at")
     private Instant acknowledgedAt;
+
+    /** The staff member working on it (4.2); null when unassigned. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_to")
+    private AdminUser assignedTo;
+
+    /** Optional reason given when the enquiry is closed. */
+    @Column(name = "closed_reason", length = 300)
+    private String closedReason;
+
+    @Version
+    private long version;
 }

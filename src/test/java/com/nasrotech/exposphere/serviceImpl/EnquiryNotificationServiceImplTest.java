@@ -102,4 +102,24 @@ class EnquiryNotificationServiceImplTest {
         verify(repository).markAcknowledged(eq(42L), any());
         assertThat(output.getAll()).contains("No ENQUIRY_NOTIFY_TO recipients; notification for EXP-2612-7K3M9Q not sent");
     }
+
+    @Test // TC-4.2-07: staff resend; a delivered email updates acknowledged_at
+    void resendRecordsTheTimeWhenDelivered() {
+        when(mailer.send(any())).thenReturn(true);
+        assertThat(service.resendAcknowledgement(stored()))
+                .isEqualTo(com.nasrotech.exposphere.service.EnquiryNotificationService.Delivery.SENT);
+        verify(mailer).send(argThat(m -> m.kind().equals("acknowledgement")));
+        verify(repository).markAcknowledged(42L, NOW);
+    }
+
+    @Test // TC-4.2-07: development mode and failures record nothing
+    void resendInDevelopmentOrOnFailureRecordsNothing() {
+        when(mailer.send(any())).thenReturn(false);
+        assertThat(service.resendAcknowledgement(stored()))
+                .isEqualTo(com.nasrotech.exposphere.service.EnquiryNotificationService.Delivery.DEVELOPMENT_MODE);
+        when(mailer.send(any())).thenThrow(new IllegalStateException("smtp down"));
+        assertThat(service.resendAcknowledgement(stored()))
+                .isEqualTo(com.nasrotech.exposphere.service.EnquiryNotificationService.Delivery.FAILED);
+        verify(repository, org.mockito.Mockito.never()).markAcknowledged(any(), any());
+    }
 }

@@ -58,6 +58,8 @@ public class AppProperties {
         /** Per-address limits (3.3): enquiries per short window and per day. */
         private int limitPerTenMinutes = 5;
         private int limitPerDay = 20;
+        /** Days an enquiry is kept before the daily purge deletes it (Q-4.2-3). 0 = purge off (until the client sets it). */
+        private int retentionDays = 0;
     }
 
     @Getter

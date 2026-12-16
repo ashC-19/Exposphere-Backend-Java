@@ -54,6 +54,20 @@ public class EnquiryNotificationServiceImpl implements EnquiryNotificationServic
         }
     }
 
+    @Override
+    public Delivery resendAcknowledgement(Enquiry enquiry) {
+        try {
+            if (mailer.send(composer.acknowledgement(enquiry))) {
+                repository.markAcknowledged(enquiry.getId(), clock.instant());
+                return Delivery.SENT;
+            }
+            return Delivery.DEVELOPMENT_MODE;
+        } catch (RuntimeException e) {
+            log.warn("Acknowledgement email for {} failed ({})", enquiry.getReference(), e.getClass().getSimpleName());
+            return Delivery.FAILED;
+        }
+    }
+
     private boolean send(String kind, String reference, Supplier<EmailMessage> message) {
         try {
             return mailer.send(message.get());
