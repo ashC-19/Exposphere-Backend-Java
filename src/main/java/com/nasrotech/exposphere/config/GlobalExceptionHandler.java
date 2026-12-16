@@ -11,6 +11,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -27,9 +29,12 @@ import com.nasrotech.exposphere.enums.ErrorCode;
 import com.nasrotech.exposphere.exceptions.BusinessException;
 import com.nasrotech.exposphere.exceptions.EnquiriesUnavailableException;
 import com.nasrotech.exposphere.exceptions.EnquiryValidationException;
+import com.nasrotech.exposphere.exceptions.FieldValidationException;
 import com.nasrotech.exposphere.exceptions.ResourceNotFoundException;
+import com.nasrotech.exposphere.exceptions.SignInFailedException;
 import com.nasrotech.exposphere.exceptions.SubmittedTooFastException;
 import com.nasrotech.exposphere.exceptions.TooManyEnquiriesException;
+import com.nasrotech.exposphere.exceptions.TooManySignInsException;
 import com.nasrotech.exposphere.models.BaseResponse;
 import com.nasrotech.exposphere.utils.ResponseBuilder;
 
@@ -159,15 +164,54 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(TooManyEnquiriesException.class)
     public ResponseEntity<BaseResponse> handleTooManyEnquiries(
             TooManyEnquiriesException ex, HttpServletRequest request) {
-        long seconds = Math.max(1, (ex.getRetryAfter().toMillis() + 999) / 1000);
+        return tooMany(ex.getRetryAfter(), "You have sent several enquiries in a short time. Please try again in %s.",
+                request);
+    }
+
+    @ExceptionHandler(TooManySignInsException.class)
+    public ResponseEntity<BaseResponse> handleTooManySignIns(TooManySignInsException ex, HttpServletRequest request) {
+        return tooMany(ex.getRetryAfter(), "Too many sign-in attempts from this network. Please try again in %s.",
+                request);
+    }
+
+    private ResponseEntity<BaseResponse> tooMany(java.time.Duration retryAfter, String template,
+            HttpServletRequest request) {
+        long seconds = Math.max(1, (retryAfter.toMillis() + 999) / 1000);
         long minutes = (seconds + 59) / 60;
         String wait = minutes >= 120 ? ((minutes + 59) / 60) + " hours" : minutes == 1 ? "1 minute" : minutes + " minutes";
         ResponseEntity<BaseResponse> response = single(HttpStatus.TOO_MANY_REQUESTS, "Too many requests",
-                item(ErrorCode.RATE_LIMITED,
-                        "You have sent several enquiries in a short time. Please try again in " + wait + ".", request));
+                item(ErrorCode.RATE_LIMITED, String.format(template, wait), request));
         return ResponseEntity.status(response.getStatusCode())
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
                 .body(response.getBody());
+    }
+
+    // Sign-in refused (4.1): one message for every reason, so nobody can find out which accounts exist.
+    @ExceptionHandler(SignInFailedException.class)
+    public ResponseEntity<BaseResponse> handleSignInFailed(SignInFailedException ex, HttpServletRequest request) {
+        return single(HttpStatus.UNAUTHORIZED, "Unauthorized", item(ErrorCode.AUTH_FAILED, ex.getMessage(), request));
+    }
+
+    // Field errors for admin requests (passwords among them): messages only, values never echoed or logged.
+    @ExceptionHandler(FieldValidationException.class)
+    public ResponseEntity<BaseResponse> handleFieldValidation(FieldValidationException ex, HttpServletRequest request) {
+        List<Map<String, Object>> errors = ex.getFieldErrors().entrySet().stream()
+                .map(e -> item(ErrorCode.VALIDATION_ERROR, e.getValue(), e.getKey(), null, request))
+                .toList();
+        log.debug("Request rejected; invalid fields: {}", ex.getFieldErrors().keySet());
+        return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", errors);
+    }
+
+    // A role check on a controller method (@PreAuthorize) refused the signed-in user.
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<BaseResponse> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        return single(HttpStatus.FORBIDDEN, "Forbidden",
+                item(ErrorCode.ACCESS_DENIED, "You do not have permission to do this.", request));
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<BaseResponse> handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
+        return single(HttpStatus.UNAUTHORIZED, "Unauthorized", item(ErrorCode.AUTH_FAILED, "Please sign in.", request));
     }
 
     @ExceptionHandler(SubmittedTooFastException.class)

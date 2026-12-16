@@ -1,12 +1,34 @@
 package com.nasrotech.exposphere;
 
+import com.nasrotech.exposphere.security.ConsolePasswordInput;
+import com.nasrotech.exposphere.security.CreateAdminCommand;
+import com.nasrotech.exposphere.security.PasswordInput;
+import com.nasrotech.exposphere.security.StdinPasswordInput;
+import java.util.Arrays;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 
 @SpringBootApplication
 public class ExposphereApplication {
 
     public static void main(String[] args) {
+        if (args.length > 0 && CreateAdminCommand.NAME.equals(args[0])) {
+            System.exit(createAdmin(args));
+        }
         SpringApplication.run(ExposphereApplication.class, args);
+    }
+
+    /** The one-off create-admin command (4.1): starts without the web server, creates the account, exits. */
+    private static int createAdmin(String[] args) {
+        SpringApplication app = new SpringApplication(ExposphereApplication.class);
+        app.setWebApplicationType(WebApplicationType.NONE);
+        ConfigurableApplicationContext context = app.run(args);
+        PasswordInput input = Arrays.asList(args).contains("--password-stdin")
+                ? new StdinPasswordInput(System.in)
+                : new ConsolePasswordInput(System.console());
+        int code = context.getBean(CreateAdminCommand.class).run(args, input, System.out);
+        return SpringApplication.exit(context, () -> code);
     }
 }

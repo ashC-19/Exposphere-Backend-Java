@@ -44,20 +44,20 @@ class PostgresIntegrationTest {
         assertThat(jdbcTemplate.queryForObject("SHOW server_version", String.class)).startsWith("17");
     }
 
-    @Test // TC-1.3-04, TC-3.1-01
-    void flywayAppliedTheBaselineAndTheEnquiriesMigration() {
+    @Test // TC-1.3-04, TC-3.1-01, TC-4.1-01
+    void flywayAppliedEveryMigrationInOrder() {
         List<String> applied = jdbcTemplate.queryForList(
                 "SELECT version || ':' || description FROM flyway_schema_history WHERE success ORDER BY installed_rank",
                 String.class);
-        assertThat(applied).containsExactly("1:baseline", "2:create enquiries");
+        assertThat(applied).containsExactly("1:baseline", "2:create enquiries", "3:create admin users and audit log");
     }
 
-    @Test // TC-3.1-01
-    void onlyTheEnquiriesTableExists() {
+    @Test // TC-3.1-01, TC-4.1-01
+    void onlyTheExpectedTablesExist() {
         List<String> tables = jdbcTemplate.queryForList(
                 "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name",
                 String.class);
-        assertThat(tables).containsExactly("enquiries", "flyway_schema_history");
+        assertThat(tables).containsExactly("admin_users", "audit_log", "enquiries", "flyway_schema_history");
     }
 
     @Test // TC-3.1-07: enquiry tests roll back, so the table is empty outside a test transaction

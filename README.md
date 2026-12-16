@@ -113,6 +113,40 @@ Emails go out in the background after the enquiry is stored: a notification to t
 and an acknowledgement to the visitor (reference and contact details only). Templates: `src/main/resources/templates/email`.
 A failed email never loses the enquiry; `notified_at` / `acknowledged_at` record what was sent.
 
+## Admin sign-in (Phase 4)
+
+Staff sign in to the admin app with a server-side session (cookie `EXPOSPHERE_SESSION`, HttpOnly, SameSite=Strict)
+and a CSRF token. Endpoints: `GET /api/v1/auth/csrf`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`,
+`GET /api/v1/auth/me`, `POST /api/v1/auth/password`. Every `/api/v1/admin/**` endpoint needs a signed-in ADMIN or STAFF
+user and, for changes, the `X-CSRF-TOKEN` header. The public endpoints (`/health`, `POST /enquiries`) are unchanged.
+
+- Sessions end after 30 minutes without activity and 8 hours after sign-in. They live in memory: a restart signs
+  everybody out.
+- 5 failed sign-ins lock the account for 15 minutes; failed sign-ins per network address are limited too. Every
+  refusal gives the same message.
+- Passwords: 12 to 64 characters, not a common password, not the email name; stored as BCrypt hashes.
+- A temporary password (set by an ADMIN) must be changed before anything else.
+- Sign-in, sign-out, lockouts, password and user changes are written to the `audit_log` table.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `CORS_ADMIN_ORIGINS` | `http://localhost:3001` | The admin app's origin(s); the only ones that may send the session cookie |
+| `SESSION_COOKIE_SECURE` | `false` | `true` wherever the site runs on HTTPS (everything except local development) |
+| `BCRYPT_STRENGTH` | `12` | Password hashing cost |
+
+### Create the first ADMIN
+
+There is no sign-up page. Create the first account once with the `create-admin` command; it asks for the password
+twice and does not show it:
+
+```powershell
+.\mvnw.cmd -q package -DskipTests
+java -jar target\exposphere-backend-0.0.1-SNAPSHOT.jar create-admin --email=you@example.com --name="Your Name"
+```
+
+Add `--role=STAFF` for a staff account. In scripts, `--password-stdin` reads the password from standard input
+instead (never put a password in a file or on the command line). Further users are added by an ADMIN in the admin app.
+
 ## Structure
 
 Package root: `com.nasrotech.exposphere`
@@ -126,6 +160,7 @@ specifications  optional search filters
 entities        JPA entities, extend BaseAuditEntity
 models          DTOs, request bodies, BaseResponse
 config          AppProperties, CORS, OpenAPI, CorrelationIdFilter, GlobalExceptionHandler
+security        sign-in, sessions, CSRF, roles, password rules, create-admin command
 enums           ErrorCode
 exceptions      BusinessException, ResourceNotFoundException
 utils           ResponseBuilder

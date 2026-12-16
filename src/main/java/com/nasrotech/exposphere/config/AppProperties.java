@@ -20,6 +20,7 @@ public class AppProperties {
     private Cors cors = new Cors();
     private Enquiries enquiries = new Enquiries();
     private Mail mail = new Mail();
+    private Security security = new Security();
 
     @Getter
     @Setter
@@ -39,6 +40,8 @@ public class AppProperties {
         /** Exact origins only (scheme, host and port). Wildcards are rejected at startup by WebConfig. */
         private List<String> allowedOrigins = List.of("http://localhost:3000", "http://localhost:3001");
         private List<String> allowedMethods = List.of("GET", "POST", "PUT", "DELETE", "OPTIONS");
+        /** Origins of the admin app: the only ones that may send the session cookie to /api/v1/auth and /admin. */
+        private List<String> adminOrigins = List.of("http://localhost:3001");
     }
 
     @Getter
@@ -66,5 +69,21 @@ public class AppProperties {
         private String from;
         /** Internal recipients of new-enquiry notifications (ENQUIRY_NOTIFY_TO, comma-separated); no default. */
         private List<String> notifyTo = List.of();
+    }
+
+    /** Admin sign-in (4.1, Q-4.1-1). */
+    @Getter
+    @Setter
+    public static class Security {
+        /** BCrypt cost; 12 in production (about 0.25 s per check). Tests use 4 for speed. */
+        private int bcryptStrength = 12;
+        /** Failed sign-ins in a row before the account is locked, and for how long. */
+        private int maxFailedSignIns = 5;
+        private int lockMinutes = 15;
+        /** Sessions end this many hours after sign-in even when active (idle limit: server.servlet.session.timeout). */
+        private int absoluteSessionHours = 8;
+        /** Failed sign-ins per network address. */
+        private int signInLimitPerTenMinutes = 10;
+        private int signInLimitPerDay = 100;
     }
 }
