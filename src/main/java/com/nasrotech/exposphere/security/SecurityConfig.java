@@ -7,6 +7,7 @@ import com.nasrotech.exposphere.repositories.AdminUserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import java.util.Set;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -68,7 +69,9 @@ public class SecurityConfig {
         return new SignInRateLimiter(clock, props);
     }
 
+    /** Web only: commands such as create-admin start without a web server and have no HttpSecurity. */
     @Bean
+    @ConditionalOnWebApplication
     public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper json, AppProperties props,
             AdminUserRepository users, SecurityContextRepository contextRepository,
             CsrfTokenRepository csrfRepository, Clock clock) throws Exception {

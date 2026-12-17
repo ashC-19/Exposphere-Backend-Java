@@ -20,11 +20,16 @@ public class ExposphereApplication {
         SpringApplication.run(ExposphereApplication.class, args);
     }
 
-    /** The one-off create-admin command (4.1): starts without the web server, creates the account, exits. */
-    private static int createAdmin(String[] args) {
+    /** Starts the application for a command: no web server, so no web-only beans (tested in CreateAdminStartupTest). */
+    public static ConfigurableApplicationContext startForCommand(String[] args) {
         SpringApplication app = new SpringApplication(ExposphereApplication.class);
         app.setWebApplicationType(WebApplicationType.NONE);
-        ConfigurableApplicationContext context = app.run(args);
+        return app.run(args);
+    }
+
+    /** The one-off create-admin command (4.1): starts without the web server, creates the account, exits. */
+    private static int createAdmin(String[] args) {
+        ConfigurableApplicationContext context = startForCommand(args);
         PasswordInput input = Arrays.asList(args).contains("--password-stdin")
                 ? new StdinPasswordInput(System.in)
                 : new ConsolePasswordInput(System.console());

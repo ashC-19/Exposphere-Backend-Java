@@ -20,7 +20,7 @@ import jakarta.servlet.http.HttpSession;
 import java.time.Clock;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.web.ServerProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -43,7 +43,9 @@ public class AuthController {
     private final AuthService authService;
     private final CsrfTokenRepository csrfRepository;
     private final SecurityContextRepository contextRepository;
-    private final ServerProperties server;
+    /** Read as a plain setting (not ServerProperties, which only exists with a web server: create-admin has none). */
+    @Value("${server.servlet.session.cookie.name}")
+    private String sessionCookieName;
     private final Clock clock;
 
     @GetMapping("/csrf")
@@ -85,7 +87,7 @@ public class AuthController {
             session.invalidate();
         }
         SecurityContextHolder.clearContext();
-        Cookie expired = new Cookie(server.getServlet().getSession().getCookie().getName(), "");
+        Cookie expired = new Cookie(sessionCookieName, "");
         expired.setPath("/");
         expired.setMaxAge(0);
         expired.setHttpOnly(true);
