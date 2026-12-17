@@ -134,6 +134,26 @@ user and, for changes, the `X-CSRF-TOKEN` header. The public endpoints (`/health
 | `SESSION_COOKIE_SECURE` | `false` | `true` wherever the site runs on HTTPS (everything except local development) |
 | `BCRYPT_STRENGTH` | `12` | Password hashing cost |
 
+### Admin enquiry and user endpoints (4.2)
+
+All under `/api/v1/admin`, signed in; changes need `X-CSRF-TOKEN`. Changes to an enquiry or user send the `version`
+last seen; a newer one gives `409 RES_412` ("someone else changed this").
+
+| Endpoint | Who | What |
+|---|---|---|
+| `GET /enquiries` | ADMIN, STAFF | List. `q`, `status`, `type`, `service`, `assignee` (id or `none`), `from`/`to` (India dates), `since` (ISO moment), `sort` (`newest`/`oldest`), `page`, `size` (25, max 100); totals in `X-Total-*` headers |
+| `GET /enquiries/{reference}` | ADMIN, STAFF | Detail with allowed next statuses, history and notes |
+| `PATCH /enquiries/{reference}/status` | ADMIN, STAFF | `{status, version, reason?}`; New → In progress → Contacted → Closed, Spam from any, reopen to In progress |
+| `PUT /enquiries/{reference}/assignee` | ADMIN, STAFF | `{userId or null, version}` |
+| `POST /enquiries/{reference}/notes` | ADMIN, STAFF | `{body}` up to 2,000 characters |
+| `POST /enquiries/{reference}/resend-acknowledgement` | ADMIN, STAFF | Sends the visitor's acknowledgement again |
+| `DELETE /enquiries/{reference}?confirm={reference}` | ADMIN | Permanent, with history and notes |
+| `GET /assignees` | ADMIN, STAFF | Active users to assign to |
+| `GET/POST /users`, `PATCH /users/{id}`, `POST /users/{id}/reset-password` | ADMIN | Accounts; new and reset accounts get a temporary password, returned once |
+
+Nightly at 03:30 India time, enquiries older than `ENQUIRY_RETENTION_DAYS` are deleted; `0` (default) switches this
+off until the client sets a retention period. Every change is written to `audit_log` without visitor data.
+
 ### Create the first ADMIN
 
 There is no sign-up page. Create the first account once with the `create-admin` command; it asks for the password
