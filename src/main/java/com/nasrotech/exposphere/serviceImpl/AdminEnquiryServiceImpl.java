@@ -30,6 +30,7 @@ import com.nasrotech.exposphere.service.EnquiryNotificationService.Delivery;
 import com.nasrotech.exposphere.specifications.EnquirySpecifications;
 import com.nasrotech.exposphere.utils.EnquiryWorkflow;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
@@ -131,6 +132,16 @@ public class AdminEnquiryServiceImpl implements AdminEnquiryService {
         }
         if (from != null && to != null && to.isBefore(from)) {
             errors.put("to", "The end date is before the start date.");
+        }
+        String since = trimmed(filters.get("since"));
+        if (since != null) {
+            try {
+                // Exact moment ("new since your last visit"): strictly after it.
+                Instant moment = Instant.parse(since);
+                spec = spec.and((root, query, cb) -> cb.greaterThan(root.get("createdOn"), moment));
+            } catch (DateTimeParseException e) {
+                errors.put("since", "Use a moment like 2026-12-31T10:00:00Z.");
+            }
         }
         String sort = trimmed(filters.get("sort"));
         Sort.Direction direction = Sort.Direction.DESC;

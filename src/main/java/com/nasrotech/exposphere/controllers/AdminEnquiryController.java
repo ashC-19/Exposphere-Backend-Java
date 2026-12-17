@@ -41,7 +41,7 @@ public class AdminEnquiryController {
     @GetMapping("/enquiries")
     @Operation(summary = "List enquiries", description = "Newest first, 25 per page (max 100). Filters: q (reference, "
             + "name, email, organisation), status, type, service, assignee (user id or 'none'), from / to (dates, "
-            + "India time), sort (newest | oldest), page. Paging in X-Total-Elements, X-Total-Pages, X-Page, X-Size.")
+            + "India time), since (ISO moment, strictly after), sort (newest | oldest), page. Paging in X-Total-Elements, X-Total-Pages, X-Page, X-Size.")
     public ResponseEntity<BaseResponse> list(@Parameter(hidden = true) @RequestParam Map<String, String> filters) {
         return ResponseBuilder.page(service.list(filters), "Enquiries");
     }

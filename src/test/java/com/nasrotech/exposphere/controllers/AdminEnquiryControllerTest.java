@@ -137,6 +137,18 @@ class AdminEnquiryControllerTest {
                 .andExpect(jsonPath("$.respBody").isEmpty());
     }
 
+    // TC-4.4 "new since last visit": received after an exact time (ISO instant)
+    @Test
+    void sinceCountsEnquiriesReceivedAfterAMoment() throws Exception {
+        String moment = Instant.now().minus(Duration.ofHours(36)).toString();
+        mockMvc.perform(get(URL).session(session).param("since", moment).param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Elements", "1"));
+        mockMvc.perform(get(URL).session(session).param("since", "yesterday"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("since"));
+    }
+
     // TC-4.2-02 (assignee filter), TC-4.2-05
     @Test
     void assignmentIsRecordedAndFilterable() throws Exception {
