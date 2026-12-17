@@ -21,6 +21,7 @@ public class AppProperties {
     private Enquiries enquiries = new Enquiries();
     private Mail mail = new Mail();
     private Security security = new Security();
+    private Media media = new Media();
 
     @Getter
     @Setter
@@ -87,5 +88,16 @@ public class AppProperties {
         /** Failed sign-ins per network address. */
         private int signInLimitPerTenMinutes = 10;
         private int signInLimitPerDay = 100;
+    }
+
+    /** Media library (5.1): where files are kept and what an upload may be. */
+    @Getter
+    @Setter
+    public static class Media {
+        /** Local folder for media files (development; a cloud adapter follows in Phase 7). Git-ignored. */
+        private String dir = "./media";
+        private long maxBytes = 20L * 1024 * 1024;
+        private int maxSide = 8000;
+        private int minLongSide = 1200;
     }
 }

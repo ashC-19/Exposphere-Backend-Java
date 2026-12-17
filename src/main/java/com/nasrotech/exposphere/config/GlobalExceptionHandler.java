@@ -203,6 +203,13 @@ public class GlobalExceptionHandler {
         return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", errors);
     }
 
+    // An upload above the multipart limit (5.1): the same message as the library's own size check.
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<BaseResponse> handleUploadTooLarge(Exception ex, HttpServletRequest request) {
+        return ResponseBuilder.error(HttpStatus.BAD_REQUEST, "Validation error", List.of(
+                item(ErrorCode.VALIDATION_ERROR, "The file is larger than 20 MB.", "file", null, request)));
+    }
+
     // A role check on a controller method (@PreAuthorize) refused the signed-in user.
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<BaseResponse> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {

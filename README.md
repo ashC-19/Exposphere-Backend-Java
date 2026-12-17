@@ -167,6 +167,22 @@ java -jar target\exposphere-backend-0.0.1-SNAPSHOT.jar create-admin --email=you@
 Add `--role=STAFF` for a staff account. In scripts, `--password-stdin` reads the password from standard input
 instead (never put a password in a file or on the command line). Further users are added by an ADMIN in the admin app.
 
+## Media library (Phase 5)
+
+Staff upload images in the admin app: `POST /api/v1/admin/media` (multipart field `file`), with list, edit and delete
+under the same path. Every upload is checked by its content: JPEG, PNG or WebP only (never SVG), up to 20 MB, and
+1,200 to 8,000 pixels on the longer side. JPEG and PNG are saved again without metadata (location, camera), after the
+camera's orientation is applied. A WebP with camera or location data is refused, with advice to export it as JPEG.
+
+Files are kept in `MEDIA_DIR` (default `./media`, git-ignored; a cloud store follows in Phase 7) under random names,
+and served at `GET /media/{key}`:
+- to everyone, only when published content uses them (cached for a week);
+- otherwise only to signed-in staff (`no-store`).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `MEDIA_DIR` | `./media` | Folder for media files; created on start |
+
 ## Structure
 
 Package root: `com.nasrotech.exposphere`
