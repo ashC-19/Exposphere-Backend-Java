@@ -84,6 +84,10 @@ public class Enquiry extends BaseAuditEntity {
     @Column(name = "partnership_type", length = 150)
     private String partnershipType;
 
+    /** Slug of the published case study the enquiry started from (5.6), or null. */
+    @Column(name = "context_project", length = 120)
+    private String contextProject;
+
     @Column(nullable = false, length = 2000)
     private String message;
 

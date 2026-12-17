@@ -86,6 +86,30 @@ public class EnquiryValidatorTest {
         assertThat(expected.isEmpty()).isEqualTo(c.get("valid").asBoolean());
     }
 
+    @ParameterizedTest(name = "{0}") // TC-5.6-06: the project context kept or dropped as on the web
+    @MethodSource("cases")
+    void sharedCaseProjectContext(String name, JsonNode c) {
+        if (!c.has("expectContextProject")) {
+            return;
+        }
+        JsonNode expected = c.get("expectContextProject");
+        assertThat(validator.validate(fromCase(c.get("input"))).getContextProject())
+                .isEqualTo(expected.isNull() ? null : expected.asText());
+    }
+
+    @Test // TC-5.6-05: a well-formed project slug is kept for any enquiry type; anything else is dropped, never an error
+    void contextProjectIsKeptOnlyWhenWellFormed() {
+        EnquiryRequest request = valid();
+        request.setContextProject("  summit-2026 ");
+        assertThat(validator.validate(request).getContextProject()).isEqualTo("summit-2026");
+        request.setContextProject("Not A Slug!");
+        assertThat(validator.validate(request).getContextProject()).isNull();
+        request.setContextProject("a".repeat(121));
+        assertThat(validator.validate(request).getContextProject()).isNull();
+        request.setContextProject("");
+        assertThat(validator.validate(request).getContextProject()).isNull();
+    }
+
     @Test // TC-3.2-16: the same messages and services as the web
     void messagesAndServicesMatchTheSharedFile() throws IOException {
         JsonNode shared = sharedCases();

@@ -17,6 +17,9 @@ public interface PublicContentService {
 
     ContentSummary summary();
 
+    /** Whether the website shows this project now (live, and not a placeholder unless placeholders are shown). */
+    boolean isPublishedProject(String slug);
+
     /** The working copy of one project for a valid preview token; 404 otherwise. */
     PublicProjectDetail preview(String slug, String token);
 }

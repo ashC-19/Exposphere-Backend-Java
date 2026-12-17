@@ -25,6 +25,8 @@ public class ValidatedEnquiry {
     private String budget;
     private LocalDate proposalDeadline;
     private String projectReference;
+    /** Well-formed project slug from the case-study CTA (5.6); the service drops it unless the project is published. */
+    private String contextProject;
     private String partnershipType;
     private String message;
     private UUID idempotencyKey;

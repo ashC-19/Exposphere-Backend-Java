@@ -43,6 +43,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -75,6 +76,7 @@ public class AdminEnquiryServiceImpl implements AdminEnquiryService {
     private final AuditService audit;
     private final EnquiryNotificationService notifications;
     private final Clock clock;
+    private final JdbcTemplate jdbc;
 
     @Override
     @Transactional(readOnly = true)
@@ -346,9 +348,18 @@ public class AdminEnquiryServiceImpl implements AdminEnquiryService {
                 EnquiryWorkflow.next(e.getStatus()), e.getClosedReason(), assignee(e.getAssignedTo()),
                 e.getEnquiryType(), e.getFullName(), e.getEmail(), e.getPhone(), e.getOrganisation(),
                 e.getServiceSlug(), e.getEventDate(), e.getEventLocation(), e.getAudienceSize(), e.getBudget(),
-                e.getProposalDeadline(), e.getProjectReference(), e.getPartnershipType(), e.getMessage(),
+                e.getProposalDeadline(), e.getProjectReference(), e.getPartnershipType(), contextProject(e), e.getMessage(),
                 e.getConsentAt(), e.getPrivacyPolicyVersion(), e.getNotifiedAt(), e.getAcknowledgedAt(), events,
                 noteList);
+    }
+
+    private AdminEnquiryDetail.ContextProject contextProject(Enquiry e) {
+        if (e.getContextProject() == null) {
+            return null;
+        }
+        List<String> titles = jdbc.queryForList("SELECT title FROM projects WHERE slug = ?", String.class,
+                e.getContextProject());
+        return new AdminEnquiryDetail.ContextProject(e.getContextProject(), titles.isEmpty() ? null : titles.get(0));
     }
 
     private static AdminEnquirySummary summary(Enquiry e) {

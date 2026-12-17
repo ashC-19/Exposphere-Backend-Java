@@ -84,6 +84,17 @@ class EnquiryRepositoryTest {
         assertThat(found.getCreatedOn()).isCloseTo(Instant.now(), org.assertj.core.api.Assertions.within(1, ChronoUnit.MINUTES));
     }
 
+    @Test // TC-5.6-05 (Flyway V7): the project context is an optional slug, checked by the database too
+    void contextProjectIsAnOptionalSlug() {
+        Enquiry enquiry = minimal("EXP-2612-CTXCTX");
+        enquiry.setContextProject("sample-summit-2026");
+        assertThat(reload(repository.saveAndFlush(enquiry)).getContextProject()).isEqualTo("sample-summit-2026");
+        assertThat(reload(repository.saveAndFlush(minimal("EXP-2612-CTXNUN"))).getContextProject()).isNull();
+        Enquiry bad = minimal("EXP-2612-CTXBAD");
+        bad.setContextProject("Not A Slug");
+        assertThatThrownBy(() -> repository.saveAndFlush(bad)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
     @Test // TC-3.1-03: optional fields stay null
     void optionalFieldsMayBeEmpty() {
         Enquiry found = reload(repository.save(minimal("EXP-2612-ABCDEF")));

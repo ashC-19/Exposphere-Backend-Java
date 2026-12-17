@@ -50,7 +50,7 @@ class PostgresIntegrationTest {
                 "SELECT version || ':' || description FROM flyway_schema_history WHERE success ORDER BY installed_rank",
                 String.class);
         assertThat(applied).containsExactly("1:baseline", "2:create enquiries", "3:create admin users and audit log",
-                "4:enquiry workflow history and notes", "5:content and media", "6:content live versions");
+                "4:enquiry workflow history and notes", "5:content and media", "6:content live versions", "7:enquiry context project");
     }
 
     @Test // TC-3.1-01, TC-4.1-01, TC-5.1-01

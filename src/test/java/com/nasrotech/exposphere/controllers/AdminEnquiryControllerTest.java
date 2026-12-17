@@ -204,6 +204,26 @@ class AdminEnquiryControllerTest {
         mockMvc.perform(get(URL + "/not-a-reference").session(session)).andExpect(status().isNotFound());
     }
 
+    // TC-5.6-05: staff see which case study the enquiry came from (title while the project exists)
+    @Test
+    void detailShowsTheProjectTheEnquiryCameFrom() throws Exception {
+        jdbc.update("INSERT INTO projects (title, slug, category, short_description, live_snapshot) "
+                + "VALUES ('Sample Summit', 'ctx-summit', 'corporate-events', 'Test project', '{}'::jsonb)");
+        asha.setContextProject("ctx-summit"); // through JPA: this test's session holds the enquiry
+        asha = enquiries.saveAndFlush(asha);
+        mockMvc.perform(get(URL + "/" + asha.getReference()).session(session))
+                .andExpect(jsonPath("$.respBody[0].contextProject.slug").value("ctx-summit"))
+                .andExpect(jsonPath("$.respBody[0].contextProject.title").value("Sample Summit"));
+        jdbc.update("DELETE FROM projects WHERE slug = 'ctx-summit'");
+        mockMvc.perform(get(URL + "/" + asha.getReference()).session(session))
+                .andExpect(jsonPath("$.respBody[0].contextProject.slug").value("ctx-summit"))
+                .andExpect(jsonPath("$.respBody[0].contextProject.title").doesNotExist());
+        asha.setContextProject(null);
+        asha = enquiries.saveAndFlush(asha);
+        mockMvc.perform(get(URL + "/" + asha.getReference()).session(session))
+                .andExpect(jsonPath("$.respBody[0].contextProject").doesNotExist());
+    }
+
     // TC-4.2-04
     @Test
     void statusMovesFollowTheWorkflowAndAreRecorded() throws Exception {

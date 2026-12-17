@@ -55,6 +55,10 @@ public class EnquiryRequest {
     @Schema(description = "Partnership only; up to 150 characters")
     private String partnershipType;
 
+    @Schema(description = "Optional, any type: slug of the published case study the visitor came from (5.6). "
+            + "Kept only for a published project; anything else is ignored, never an error", example = "sample-summit")
+    private String contextProject;
+
     @Schema(description = "10–2,000 characters", requiredMode = Schema.RequiredMode.REQUIRED)
     private String message;
 

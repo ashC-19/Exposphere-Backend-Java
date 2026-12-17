@@ -30,6 +30,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -56,6 +57,16 @@ class EnquiryControllerTest {
 
     @Autowired
     private ObjectMapper json;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    /** A project row: published when it has a live snapshot (5.2). */
+    private void project(String slug, boolean published, boolean placeholder) {
+        jdbc.update("INSERT INTO projects (title, slug, category, short_description, placeholder, live_snapshot) "
+                + "VALUES (?, ?, 'corporate-events', 'Test project', ?, " + (published ? "'{}'::jsonb" : "NULL") + ")",
+                "Project " + slug, slug, placeholder);
+    }
 
     static Map<String, Object> body() {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -160,6 +171,27 @@ class EnquiryControllerTest {
         Map<String, Object> body = body();
         body.put("service", "space-tourism");
         assertThat(stored(referenceOf(send(body).andExpect(status().isCreated()))).getServiceSlug()).isNull();
+    }
+
+    @Test // TC-5.6-05: the case study the visitor came from is stored for staff
+    void publishedProjectContextIsStored() throws Exception {
+        project("ctx-summit", true, false);
+        Map<String, Object> body = body();
+        body.put("contextProject", "ctx-summit");
+        assertThat(stored(referenceOf(send(body).andExpect(status().isCreated()))).getContextProject())
+                .isEqualTo("ctx-summit");
+    }
+
+    @Test // TC-5.6-05: unknown, unpublished, placeholder or malformed project slugs are ignored, not an error
+    void otherProjectContextIsIgnored() throws Exception {
+        project("ctx-draft", false, false);
+        project("ctx-sample", true, true);
+        for (String slug : List.of("ctx-draft", "ctx-sample", "ctx-unknown", "Bad Slug!")) {
+            Map<String, Object> body = body();
+            body.put("contextProject", slug);
+            assertThat(stored(referenceOf(send(body).andExpect(status().isCreated()))).getContextProject())
+                    .as(slug).isNull();
+        }
     }
 
     @Test // TC-3.2-06

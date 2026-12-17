@@ -30,6 +30,7 @@ public record AdminEnquiryDetail(
         LocalDate proposalDeadline,
         String projectReference,
         String partnershipType,
+        ContextProject contextProject,
         String message,
         Instant consentAt,
         String privacyPolicyVersion,
@@ -37,6 +38,11 @@ public record AdminEnquiryDetail(
         Instant acknowledgedAt,
         List<History> history,
         List<Note> notes) {
+
+    /** The case study the enquiry started from (5.6); title while the project still exists. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record ContextProject(String slug, String title) {
+    }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record History(Instant at, String actor, String kind, String from, String to, String note) {

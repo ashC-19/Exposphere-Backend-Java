@@ -11,6 +11,7 @@ import com.nasrotech.exposphere.config.AppProperties;
 import com.nasrotech.exposphere.models.EnquiryRequest;
 import com.nasrotech.exposphere.repositories.EnquiryRepository;
 import com.nasrotech.exposphere.service.EnquiryNotificationService;
+import com.nasrotech.exposphere.service.PublicContentService;
 import com.nasrotech.exposphere.service.EnquiryReferenceService;
 import com.nasrotech.exposphere.utils.EnquiryRateLimiter;
 import com.nasrotech.exposphere.utils.EnquiryReferenceGenerator;
@@ -38,7 +39,8 @@ class EnquiryServiceImplTest {
         EnquiryServiceImpl service = new EnquiryServiceImpl(props, new EnquiryValidator(clock), repository, references,
                 new AppConfig().modelMapper(), clock,
                 new EnquiryRateLimiter(clock, 5, Duration.ofMinutes(10), 20, Duration.ofDays(1)),
-                new EnquiryReferenceGenerator(clock, new SecureRandom()), notifications);
+                new EnquiryReferenceGenerator(clock, new SecureRandom()), notifications,
+                mock(PublicContentService.class));
 
         EnquiryRequest request = EnquiryValidatorTest.valid();
         request.setFillTimeMs(8_000L);

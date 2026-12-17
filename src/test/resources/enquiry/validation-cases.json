@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared enquiry validation cases (Phase 3, R-7). Master: exposphere-web/src/lib/enquiry/validation-cases.json. An identical copy lives in exposphere-backend/src/test/resources/enquiry/validation-cases.json; tests on both sides fail if they drift. Dates are far from 'today' on purpose; the server's one-day tolerance is tested separately.",
+  "_comment": "Shared enquiry validation cases (Phase 3, R-7). Master: exposphere-web/src/lib/enquiry/validation-cases.json. An identical copy lives in exposphere-backend/src/test/resources/enquiry/validation-cases.json; tests on both sides fail if they drift. Dates are far from 'today' on purpose; the server's one-day tolerance is tested separately. 'expectContextProject' (5.6): the project slug sent / stored, or null when dropped.",
   "messages": {
     "fullName": "Enter your full name",
     "email": "Enter a valid email address, like name@company.com",
@@ -507,6 +507,30 @@
         "email": "email",
         "message": "messageShort"
       }
+    },
+    {
+      "name": "project context: a well-formed slug is sent",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "contextProject": "sample-summit-2026"
+      },
+      "valid": true,
+      "expectContextProject": "sample-summit-2026"
+    },
+    {
+      "name": "project context: a malformed slug is dropped, not an error",
+      "input": {
+        "enquiryType": "general",
+        "fullName": "Asha Rao",
+        "email": "asha@example.com",
+        "message": "We would like to plan a launch event.",
+        "contextProject": "Not A Slug!"
+      },
+      "valid": true,
+      "expectContextProject": null
     }
   ]
 }

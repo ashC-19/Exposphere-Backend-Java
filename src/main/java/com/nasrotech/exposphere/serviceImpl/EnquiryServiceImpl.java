@@ -12,6 +12,7 @@ import com.nasrotech.exposphere.repositories.EnquiryRepository;
 import com.nasrotech.exposphere.service.EnquiryNotificationService;
 import com.nasrotech.exposphere.service.EnquiryReferenceService;
 import com.nasrotech.exposphere.service.EnquiryService;
+import com.nasrotech.exposphere.service.PublicContentService;
 import com.nasrotech.exposphere.utils.EnquiryRateLimiter;
 import com.nasrotech.exposphere.utils.EnquiryReferenceGenerator;
 import com.nasrotech.exposphere.utils.EnquiryValidator;
@@ -44,11 +45,12 @@ public class EnquiryServiceImpl implements EnquiryService {
     private final EnquiryRateLimiter rateLimiter;
     private final EnquiryReferenceGenerator referenceGenerator;
     private final EnquiryNotificationService notifications;
+    private final PublicContentService content;
 
     public EnquiryServiceImpl(AppProperties props, EnquiryValidator validator, EnquiryRepository repository,
             EnquiryReferenceService referenceService, ModelMapper modelMapper, Clock clock,
             EnquiryRateLimiter rateLimiter, EnquiryReferenceGenerator referenceGenerator,
-            EnquiryNotificationService notifications) {
+            EnquiryNotificationService notifications, PublicContentService content) {
         this.props = props;
         this.validator = validator;
         this.repository = repository;
@@ -58,6 +60,7 @@ public class EnquiryServiceImpl implements EnquiryService {
         this.rateLimiter = rateLimiter;
         this.referenceGenerator = referenceGenerator;
         this.notifications = notifications;
+        this.content = content;
     }
 
     @Override
@@ -84,6 +87,9 @@ public class EnquiryServiceImpl implements EnquiryService {
             throw new SubmittedTooFastException();
         }
         ValidatedEnquiry data = validator.validate(request);
+        if (data.getContextProject() != null && !content.isPublishedProject(data.getContextProject())) {
+            data.setContextProject(null); // unknown or unpublished case study: ignored, not an error (5.6)
+        }
 
         Optional<Enquiry> existing = repository.findByIdempotencyKey(data.getIdempotencyKey());
         if (existing.isPresent()) {

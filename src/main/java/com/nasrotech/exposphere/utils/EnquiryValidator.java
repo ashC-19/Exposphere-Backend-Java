@@ -64,6 +64,9 @@ public class EnquiryValidator {
             Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern PHONE_CHARS = Pattern.compile("^[0-9 +\\-()]+$");
     private static final Pattern DATE = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");
+    /** Same rule as project slugs (Flyway V5 / V7). */
+    private static final Pattern SLUG = Pattern.compile("^[a-z0-9]+(-[a-z0-9]+)*$");
+    private static final int SLUG_MAX = 120;
     private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
     private static final int SHORT_TEXT = 150;
 
@@ -142,6 +145,10 @@ public class EnquiryValidator {
                 result.setPartnershipType(shortText("partnershipType", request.getPartnershipType(), errors));
             }
         }
+
+        String project = clean(request.getContextProject());
+        result.setContextProject(project != null && project.length() <= SLUG_MAX && SLUG.matcher(project).matches()
+                ? project : null);
 
         String message = text(request.getMessage());
         if (message.length() < 10) {

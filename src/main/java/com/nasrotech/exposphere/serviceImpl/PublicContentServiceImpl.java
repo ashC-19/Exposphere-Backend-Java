@@ -154,6 +154,14 @@ public class PublicContentServiceImpl implements PublicContentService {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean isPublishedProject(String slug) {
+        Long count = jdbc.queryForObject("SELECT count(*) FROM projects WHERE slug = ? AND" + liveWhere(), Long.class,
+                slug);
+        return count != null && count > 0;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public ContentSummary summary() {
         Long projectCount = jdbc.queryForObject("SELECT count(*) FROM projects WHERE" + liveWhere(), Long.class);
         Long imageCount = jdbc.queryForObject("SELECT count(*) FROM gallery_items WHERE status = 'PUBLISHED'"
