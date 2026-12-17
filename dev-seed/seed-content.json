@@ -1,0 +1,504 @@
+{
+  "_note": "Development seed: fictional placeholder content only. See SOURCES.md. Never production.",
+  "images": [
+    {
+      "key": "dinner-table",
+      "file": "dinner-table.jpg",
+      "alt": "A long dinner table set with candles and flowers",
+      "credit": "M F / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "wedding-arch",
+      "file": "wedding-arch.jpg",
+      "alt": "A floral arch above white chairs set for a ceremony",
+      "credit": "Bruno Ngarukiye / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "concert-crowd",
+      "file": "concert-crowd.jpg",
+      "alt": "A crowd with raised arms in front of a lit, hazy stage",
+      "credit": "Vishnu R Nair / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "diyas",
+      "file": "diyas.jpg",
+      "alt": "Lit clay lamps on a decorated tray with flower petals",
+      "credit": "Udayaditya Barua / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "event-stage",
+      "file": "event-stage.jpg",
+      "alt": "A stage under white light beams with falling confetti",
+      "credit": "Kevin Yudhistira Alloni / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "banquet-hall",
+      "file": "banquet-hall.jpg",
+      "alt": "A banquet hall with laid tables beside tall garden windows",
+      "credit": "Justin Chien / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "hazy-stage",
+      "file": "hazy-stage.jpg",
+      "alt": "An empty stage with drums and microphones in blue haze",
+      "credit": "Magnus Lunay / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "wedding-aisle",
+      "file": "wedding-aisle.jpg",
+      "alt": "A ceremony set with lit arches, white flowers and a green aisle",
+      "credit": "fabio guntur / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "corporate-audience",
+      "file": "corporate-events.jpg",
+      "alt": "An audience seated at a conference",
+      "credit": "Headway / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "mandap",
+      "file": "luxury-weddings.jpg",
+      "alt": "A wedding ceremony under a floral mandap",
+      "credit": "Amish Thakkar / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "blue-concert",
+      "file": "concerts-entertainment.jpg",
+      "alt": "Crowd silhouettes at a blue-lit concert",
+      "credit": "Dorel Gnatiuc / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "festival-lamps",
+      "file": "festival-cultural-events.jpg",
+      "alt": "A crowd holding lit lamps at a festival",
+      "credit": "Dibakar Roy / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "runway-model",
+      "file": "fashion-shows.jpg",
+      "alt": "A model on a lit runway",
+      "credit": "Inc inductgroup / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "marathon",
+      "file": "sports-events.jpg",
+      "alt": "Marathon runners on a city street",
+      "credit": "Mike Cox / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "stage-lights",
+      "file": "services-hero.jpg",
+      "alt": "Blue stage lights in a dark venue",
+      "credit": "Family Life / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "screen-audience",
+      "file": "home-hero.jpg",
+      "alt": "An audience in silhouette watching a speaker on a large screen",
+      "credit": "Kevin Gonzalez / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    },
+    {
+      "key": "round-tables",
+      "file": "home-about.jpg",
+      "alt": "A banquet hall with round tables set for dinner",
+      "credit": "Filip Rankovic Grobgaard / Unsplash",
+      "caption": "Placeholder photo, not ExpoSphere work"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "sample-leadership-summit",
+      "title": "Sample Leadership Summit – Placeholder",
+      "category": "corporate-events",
+      "shortDescription": "Sample project for development: layout test only, no real event or client.",
+      "overview": "Placeholder case study for layout testing only. It describes no real event, client or result.\n\nReplace it with an approved case study before launch.",
+      "challenge": "Placeholder: the brief and constraints of the event go here.",
+      "approach": "Placeholder: how the team planned the event.\n\n- First planning step (sample)\n- Second planning step (sample)",
+      "execution": "Placeholder: what happened on the day, in a few short paragraphs.",
+      "outcome": "Placeholder: the approved outcome goes here. No results are claimed.",
+      "clientName": "Sample Client Co.",
+      "location": "Sample City",
+      "eventDate": "2026-02-12",
+      "featured": true,
+      "cover": "screen-audience",
+      "images": [
+        {
+          "image": "corporate-audience",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "stage-lights",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "round-tables",
+          "caption": "Placeholder photo"
+        }
+      ],
+      "services": [
+        "brand-activations"
+      ],
+      "related": [
+        "sample-awards-evening",
+        "sample-product-showcase"
+      ]
+    },
+    {
+      "slug": "sample-garden-wedding",
+      "title": "Sample Garden Wedding – Placeholder",
+      "category": "luxury-weddings",
+      "shortDescription": "Sample project for development: layout test only, no real event or client.",
+      "overview": "Placeholder case study for layout testing only. It describes no real event, client or result.\n\nReplace it with an approved case study before launch.",
+      "challenge": "Placeholder: the brief and constraints of the event go here.",
+      "approach": "Placeholder: how the team planned the event.\n\n- First planning step (sample)\n- Second planning step (sample)",
+      "execution": "Placeholder: what happened on the day, in a few short paragraphs.",
+      "outcome": "Placeholder: the approved outcome goes here. No results are claimed.",
+      "clientName": "Sample Client Co.",
+      "location": "Sample City",
+      "eventDate": "2026-01-24",
+      "featured": true,
+      "cover": "wedding-aisle",
+      "images": [
+        {
+          "image": "wedding-arch",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "mandap",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "dinner-table",
+          "caption": "Placeholder photo"
+        }
+      ],
+      "services": [
+        "festival-cultural-events"
+      ],
+      "related": [
+        "sample-heritage-wedding"
+      ]
+    },
+    {
+      "slug": "sample-open-air-concert",
+      "title": "Sample Open-Air Concert – Placeholder",
+      "category": "concerts-entertainment",
+      "shortDescription": "Sample project for development: layout test only, no real event or client.",
+      "overview": "Placeholder case study for layout testing only. It describes no real event, client or result.\n\nReplace it with an approved case study before launch.",
+      "challenge": "Placeholder: the brief and constraints of the event go here.",
+      "approach": "Placeholder: how the team planned the event.\n\n- First planning step (sample)\n- Second planning step (sample)",
+      "execution": "Placeholder: what happened on the day, in a few short paragraphs.",
+      "outcome": "Placeholder: the approved outcome goes here. No results are claimed.",
+      "clientName": "Sample Client Co.",
+      "location": "Sample City",
+      "eventDate": "2026-03-07",
+      "featured": true,
+      "cover": "concert-crowd",
+      "images": [
+        {
+          "image": "blue-concert",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "event-stage",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "hazy-stage",
+          "caption": "Placeholder photo"
+        }
+      ],
+      "services": [
+        "brand-activations"
+      ],
+      "related": [
+        "sample-festival-night"
+      ]
+    },
+    {
+      "slug": "sample-festival-night",
+      "title": "Sample Festival of Lights – Placeholder",
+      "category": "festival-cultural-events",
+      "shortDescription": "Sample project for development: layout test only, no real event or client.",
+      "overview": "Placeholder case study for layout testing only. It describes no real event, client or result.\n\nReplace it with an approved case study before launch.",
+      "challenge": "Placeholder: the brief and constraints of the event go here.",
+      "approach": "Placeholder: how the team planned the event.\n\n- First planning step (sample)\n- Second planning step (sample)",
+      "execution": "Placeholder: what happened on the day, in a few short paragraphs.",
+      "outcome": "Placeholder: the approved outcome goes here. No results are claimed.",
+      "clientName": "Sample Client Co.",
+      "location": "Sample City",
+      "eventDate": "2025-11-01",
+      "featured": false,
+      "cover": "diyas",
+      "images": [
+        {
+          "image": "festival-lamps",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "dinner-table",
+          "caption": "Placeholder photo"
+        }
+      ],
+      "services": [
+        "concerts-entertainment"
+      ],
+      "related": [
+        "sample-open-air-concert"
+      ]
+    },
+    {
+      "slug": "sample-runway-evening",
+      "title": "Sample Runway Evening – Placeholder",
+      "category": "fashion-shows",
+      "shortDescription": "Sample project for development: layout test only, no real event or client.",
+      "overview": "Placeholder case study for layout testing only. It describes no real event, client or result.\n\nReplace it with an approved case study before launch.",
+      "challenge": "Placeholder: the brief and constraints of the event go here.",
+      "approach": "Placeholder: how the team planned the event.\n\n- First planning step (sample)\n- Second planning step (sample)",
+      "execution": "Placeholder: what happened on the day, in a few short paragraphs.",
+      "outcome": "Placeholder: the approved outcome goes here. No results are claimed.",
+      "clientName": "Sample Client Co.",
+      "location": "Sample City",
+      "eventDate": null,
+      "featured": false,
+      "cover": "runway-model",
+      "images": [
+        {
+          "image": "event-stage",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "stage-lights",
+          "caption": "Placeholder photo"
+        }
+      ],
+      "services": [
+        "brand-activations"
+      ],
+      "related": []
+    },
+    {
+      "slug": "sample-city-run",
+      "title": "Sample City Run – Placeholder",
+      "category": "sports-events",
+      "shortDescription": "Sample project for development: layout test only, no real event or client.",
+      "overview": "Placeholder case study for layout testing only. It describes no real event, client or result.\n\nReplace it with an approved case study before launch.",
+      "challenge": "Placeholder: the brief and constraints of the event go here.",
+      "approach": "Placeholder: how the team planned the event.\n\n- First planning step (sample)\n- Second planning step (sample)",
+      "execution": "Placeholder: what happened on the day, in a few short paragraphs.",
+      "outcome": "Placeholder: the approved outcome goes here. No results are claimed.",
+      "clientName": "Sample Client Co.",
+      "location": "Sample City",
+      "eventDate": "2026-01-18",
+      "featured": false,
+      "cover": "marathon",
+      "images": [
+        {
+          "image": "marathon",
+          "caption": "Placeholder photo"
+        }
+      ],
+      "services": [
+        "brand-activations"
+      ],
+      "related": []
+    },
+    {
+      "slug": "sample-awards-evening",
+      "title": "Sample Awards Evening – Placeholder",
+      "category": "corporate-events",
+      "shortDescription": "Sample project for development: layout test only, no real event or client.",
+      "overview": "Placeholder case study for layout testing only. It describes no real event, client or result.\n\nReplace it with an approved case study before launch.",
+      "challenge": "Placeholder: the brief and constraints of the event go here.",
+      "approach": "Placeholder: how the team planned the event.\n\n- First planning step (sample)\n- Second planning step (sample)",
+      "execution": "Placeholder: what happened on the day, in a few short paragraphs.",
+      "outcome": "Placeholder: the approved outcome goes here. No results are claimed.",
+      "clientName": "Sample Client Co.",
+      "location": "Sample City",
+      "eventDate": "2025-12-05",
+      "featured": false,
+      "cover": "banquet-hall",
+      "images": [
+        {
+          "image": "round-tables",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "event-stage",
+          "caption": "Placeholder photo"
+        }
+      ],
+      "services": [
+        "concerts-entertainment"
+      ],
+      "related": [
+        "sample-leadership-summit"
+      ]
+    },
+    {
+      "slug": "sample-heritage-wedding",
+      "title": "Sample Heritage Wedding – Placeholder",
+      "category": "luxury-weddings",
+      "shortDescription": "Sample project for development: layout test only, no real event or client.",
+      "overview": "Placeholder case study for layout testing only. It describes no real event, client or result.\n\nReplace it with an approved case study before launch.",
+      "challenge": "Placeholder: the brief and constraints of the event go here.",
+      "approach": "Placeholder: how the team planned the event.\n\n- First planning step (sample)\n- Second planning step (sample)",
+      "execution": "Placeholder: what happened on the day, in a few short paragraphs.",
+      "outcome": "Placeholder: the approved outcome goes here. No results are claimed.",
+      "clientName": "Sample Client Co.",
+      "location": "Sample City",
+      "eventDate": null,
+      "featured": false,
+      "cover": "mandap",
+      "images": [
+        {
+          "image": "wedding-arch",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "banquet-hall",
+          "caption": "Placeholder photo"
+        }
+      ],
+      "services": [],
+      "related": [
+        "sample-garden-wedding"
+      ]
+    },
+    {
+      "slug": "sample-product-showcase",
+      "title": "Sample Product Showcase – Placeholder",
+      "category": "brand-activations",
+      "shortDescription": "Sample project for development: layout test only, no real event or client.",
+      "overview": "Placeholder case study for layout testing only. It describes no real event, client or result.\n\nReplace it with an approved case study before launch.",
+      "challenge": "Placeholder: the brief and constraints of the event go here.",
+      "approach": "Placeholder: how the team planned the event.\n\n- First planning step (sample)\n- Second planning step (sample)",
+      "execution": "Placeholder: what happened on the day, in a few short paragraphs.",
+      "outcome": "Placeholder: the approved outcome goes here. No results are claimed.",
+      "clientName": "Sample Client Co.",
+      "location": "Sample City",
+      "eventDate": "2026-02-27",
+      "featured": false,
+      "cover": "hazy-stage",
+      "images": [
+        {
+          "image": "stage-lights",
+          "caption": "Placeholder photo"
+        },
+        {
+          "image": "screen-audience",
+          "caption": "Placeholder photo"
+        }
+      ],
+      "services": [
+        "corporate-events",
+        "exhibitions-trade-shows"
+      ],
+      "related": [
+        "sample-leadership-summit"
+      ]
+    }
+  ],
+  "gallery": [
+    {
+      "image": "wedding-arch",
+      "category": "luxury-weddings",
+      "project": "sample-garden-wedding",
+      "featured": true
+    },
+    {
+      "image": "concert-crowd",
+      "category": "concerts-entertainment",
+      "project": "sample-open-air-concert",
+      "featured": true
+    },
+    {
+      "image": "diyas",
+      "category": "festival-cultural-events",
+      "project": "sample-festival-night",
+      "featured": true
+    },
+    {
+      "image": "banquet-hall",
+      "category": "corporate-events",
+      "project": "sample-awards-evening",
+      "featured": false
+    },
+    {
+      "image": "event-stage",
+      "category": "concerts-entertainment",
+      "project": null,
+      "featured": false
+    },
+    {
+      "image": "dinner-table",
+      "category": "corporate-events",
+      "project": null,
+      "featured": true
+    },
+    {
+      "image": "hazy-stage",
+      "category": "concerts-entertainment",
+      "project": null,
+      "featured": false
+    },
+    {
+      "image": "wedding-aisle",
+      "category": "luxury-weddings",
+      "project": "sample-garden-wedding",
+      "featured": false
+    },
+    {
+      "image": "mandap",
+      "category": "luxury-weddings",
+      "project": "sample-heritage-wedding",
+      "featured": false
+    },
+    {
+      "image": "festival-lamps",
+      "category": "festival-cultural-events",
+      "project": null,
+      "featured": false
+    },
+    {
+      "image": "runway-model",
+      "category": "fashion-shows",
+      "project": "sample-runway-evening",
+      "featured": false
+    },
+    {
+      "image": "marathon",
+      "category": "sports-events",
+      "project": "sample-city-run",
+      "featured": false
+    },
+    {
+      "image": "screen-audience",
+      "category": "corporate-events",
+      "project": "sample-leadership-summit",
+      "featured": false
+    },
+    {
+      "image": "round-tables",
+      "category": "corporate-events",
+      "project": null,
+      "featured": false
+    }
+  ]
+}

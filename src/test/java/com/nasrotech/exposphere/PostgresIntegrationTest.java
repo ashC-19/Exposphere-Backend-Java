@@ -50,7 +50,7 @@ class PostgresIntegrationTest {
                 "SELECT version || ':' || description FROM flyway_schema_history WHERE success ORDER BY installed_rank",
                 String.class);
         assertThat(applied).containsExactly("1:baseline", "2:create enquiries", "3:create admin users and audit log",
-                "4:enquiry workflow history and notes", "5:content and media");
+                "4:enquiry workflow history and notes", "5:content and media", "6:content live versions");
     }
 
     @Test // TC-3.1-01, TC-4.1-01, TC-5.1-01
@@ -59,8 +59,8 @@ class PostgresIntegrationTest {
                 "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name",
                 String.class);
         assertThat(tables).containsExactly("admin_users", "audit_log", "enquiries", "enquiry_history", "enquiry_notes",
-                "flyway_schema_history", "gallery_items", "media_assets", "project_images", "project_related",
-                "project_services", "projects");
+                "flyway_schema_history", "gallery_items", "media_assets", "project_images", "project_live_assets",
+                "project_related", "project_services", "projects");
     }
 
     @Test // TC-3.1-07: enquiry tests roll back, so the table is empty outside a test transaction

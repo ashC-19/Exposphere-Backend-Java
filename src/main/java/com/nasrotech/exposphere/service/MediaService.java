@@ -22,6 +22,9 @@ public interface MediaService {
     record ServedFile(byte[] bytes, String contentType, boolean isPublic) {
     }
 
-    /** Published images for everyone; any image for signed-in staff (Q-5.1-3). Empty → 404. */
-    Optional<ServedFile> serve(String key, boolean staff);
+    /**
+     * Images of live content for everyone; any image for signed-in staff (Q-5.1-3); a draft project's own images
+     * with its valid preview token (5.2). Empty → 404.
+     */
+    Optional<ServedFile> serve(String key, boolean staff, String previewToken);
 }

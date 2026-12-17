@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,8 +30,9 @@ public class MediaController {
 
     @GetMapping("/media/{key}")
     @Operation(summary = "An image file")
-    public ResponseEntity<byte[]> file(@PathVariable String key) {
-        return service.serve(key, signedInStaff())
+    public ResponseEntity<byte[]> file(@PathVariable String key,
+            @RequestParam(name = "preview", required = false) String preview) {
+        return service.serve(key, signedInStaff(), preview)
                 .map(file -> ResponseEntity.ok()
                         .header(HttpHeaders.CONTENT_TYPE, file.contentType())
                         .header("X-Content-Type-Options", "nosniff")

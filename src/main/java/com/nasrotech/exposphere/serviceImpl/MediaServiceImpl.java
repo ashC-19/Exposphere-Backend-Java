@@ -52,8 +52,11 @@ public class MediaServiceImpl implements MediaService {
     private final JdbcTemplate jdbc;
     private final ImageProcessor processor;
 
+    private final PreviewTokens previews;
+
     public MediaServiceImpl(MediaAssetRepository assets, AdminUserRepository users, MediaStorage storage,
-            AuditService audit, JdbcTemplate jdbc, AppProperties props) {
+            AuditService audit, JdbcTemplate jdbc, AppProperties props, PreviewTokens previews) {
+        this.previews = previews;
         this.assets = assets;
         this.users = users;
         this.storage = storage;
@@ -152,28 +155,37 @@ public class MediaServiceImpl implements MediaService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<ServedFile> serve(String key, boolean staff) {
+    public Optional<ServedFile> serve(String key, boolean staff, String previewToken) {
         if (!MediaStorage.isValidKey(key)) {
             return Optional.empty();
         }
         return assets.findByFileKey(key).flatMap(asset -> {
             boolean published = isPublished(asset.getId());
-            if (!published && !staff) {
+            if (!published && !staff && !previewAllows(previewToken, asset.getId())) {
                 return Optional.empty();
             }
             return storage.read(key).map(bytes -> new ServedFile(bytes, asset.getContentType(), published));
         });
     }
 
-    /** True when a published project (cover or gallery) or a published gallery item uses the image. */
+    /** True when the live version of a project (5.2) or a published gallery item uses the image. */
     private boolean isPublished(Long assetId) {
         Boolean used = jdbc.queryForObject("""
-                SELECT EXISTS (SELECT 1 FROM projects WHERE cover_asset_id = ? AND status = 'PUBLISHED')
-                    OR EXISTS (SELECT 1 FROM project_images i JOIN projects p ON p.id = i.project_id
-                               WHERE i.asset_id = ? AND p.status = 'PUBLISHED')
+                SELECT EXISTS (SELECT 1 FROM project_live_assets WHERE asset_id = ?)
                     OR EXISTS (SELECT 1 FROM gallery_items WHERE asset_id = ? AND status = 'PUBLISHED')
-                """, Boolean.class, assetId, assetId, assetId);
+                """, Boolean.class, assetId, assetId);
         return Boolean.TRUE.equals(used);
+    }
+
+    /** A valid preview link (5.2) opens the images of its own project's working copy, and nothing else. */
+    private boolean previewAllows(String token, Long assetId) {
+        if (token == null || token.isEmpty()) {
+            return false;
+        }
+        return previews.verify(token).map(projectId -> Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM projects WHERE id = ? AND cover_asset_id = ?)
+                    OR EXISTS (SELECT 1 FROM project_images WHERE project_id = ? AND asset_id = ?)
+                """, Boolean.class, projectId, assetId, projectId, assetId))).orElse(false);
     }
 
     /** The first record that uses the image, named for staff, if any. */
@@ -181,8 +193,9 @@ public class MediaServiceImpl implements MediaService {
         List<String> projects = jdbc.queryForList("""
                 SELECT title FROM projects WHERE cover_asset_id = ?
                 UNION SELECT p.title FROM project_images i JOIN projects p ON p.id = i.project_id WHERE i.asset_id = ?
+                UNION SELECT p.title FROM project_live_assets l JOIN projects p ON p.id = l.project_id WHERE l.asset_id = ?
                 LIMIT 1
-                """, String.class, assetId, assetId);
+                """, String.class, assetId, assetId, assetId);
         if (!projects.isEmpty()) {
             return Optional.of("project \"" + projects.get(0) + "\"");
         }

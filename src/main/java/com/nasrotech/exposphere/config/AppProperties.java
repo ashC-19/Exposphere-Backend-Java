@@ -22,6 +22,7 @@ public class AppProperties {
     private Mail mail = new Mail();
     private Security security = new Security();
     private Media media = new Media();
+    private Content content = new Content();
 
     @Getter
     @Setter
@@ -99,5 +100,21 @@ public class AppProperties {
         private long maxBytes = 20L * 1024 * 1024;
         private int maxSide = 8000;
         private int minLongSide = 1200;
+    }
+
+    /** Projects and gallery (5.2). */
+    @Getter
+    @Setter
+    public static class Content {
+        /**
+         * true only on development systems: placeholder (fictional) records may be published and appear in the
+         * public APIs, marked placeholder. Production keeps the default false (X5-1).
+         */
+        private boolean showPlaceholders = false;
+        /** Secret for signed preview links; empty = a random one per start (links end at a restart). */
+        private String previewSecret = "";
+        private int previewMinutes = 30;
+        /** Databases the development seed may write to (TC-5.2-12). */
+        private List<String> seedDatabases = List.of("exposphere");
     }
 }

@@ -2,6 +2,7 @@ package com.nasrotech.exposphere;
 
 import com.nasrotech.exposphere.security.ConsolePasswordInput;
 import com.nasrotech.exposphere.security.CreateAdminCommand;
+import com.nasrotech.exposphere.serviceImpl.DevContentSeeder;
 import com.nasrotech.exposphere.security.PasswordInput;
 import com.nasrotech.exposphere.security.StdinPasswordInput;
 import java.util.Arrays;
@@ -17,6 +18,9 @@ public class ExposphereApplication {
         if (args.length > 0 && CreateAdminCommand.NAME.equals(args[0])) {
             System.exit(createAdmin(args));
         }
+        if (args.length > 0 && DevContentSeeder.NAME.equals(args[0])) {
+            System.exit(seedDevContent(args));
+        }
         SpringApplication.run(ExposphereApplication.class, args);
     }
 
@@ -25,6 +29,13 @@ public class ExposphereApplication {
         SpringApplication app = new SpringApplication(ExposphereApplication.class);
         app.setWebApplicationType(WebApplicationType.NONE);
         return app.run(args);
+    }
+
+    /** The development seed command (5.2): starts without the web server, seeds the development database, exits. */
+    private static int seedDevContent(String[] args) {
+        ConfigurableApplicationContext context = startForCommand(args);
+        int code = context.getBean(DevContentSeeder.class).run(args, System.out);
+        return SpringApplication.exit(context, () -> code);
     }
 
     /** The one-off create-admin command (4.1): starts without the web server, creates the account, exits. */

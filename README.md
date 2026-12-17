@@ -183,6 +183,43 @@ and served at `GET /media/{key}`:
 |---|---|---|
 | `MEDIA_DIR` | `./media` | Folder for media files; created on start |
 
+## Projects and gallery (Phase 5)
+
+**Staff APIs** (`/api/v1/admin/projects`, `/api/v1/admin/gallery`, signed in, CSRF):
+- list, get, create, save (with the version read; 409 when someone else saved first);
+- workflow `POST …/{id}/actions` `{action, version}`:
+  - Draft → In review → Approved → Published; Unpublish → Approved; Archive; Restore → Draft;
+  - STAFF: SUBMIT and RETURN; ADMIN: everything, plus order (`PUT …/order`) and delete (offline records only).
+- **Publish rules:** cover and images with alt text and not stock; a complete permission record (who, date, how);
+  never placeholder content unless `CONTENT_SHOW_PLACEHOLDERS=true`. `publishProblems` in each record lists what is
+  missing.
+- **Live version:** saving a published project keeps the live version on the website (a snapshot taken at publishing)
+  until the change is approved and published. The address (slug) is fixed after the first publication.
+- **Preview:** `POST /api/v1/admin/projects/{id}/preview-link` gives a 30-minute signed link for the website's
+  `/preview/our-work/{slug}?token=…`.
+
+**Public read** (no sign-in, `Cache-Control: public, max-age=300`):
+- `GET /api/v1/projects` (`category`, `featured`, `service`, paging headers);
+- `GET /api/v1/projects/{slug}` (images, services, live related projects, previous / next);
+- `GET /api/v1/gallery`;
+- `GET /api/v1/content/summary` (counts for the navigation thresholds);
+- `GET /api/v1/preview/projects/{slug}?token=…` (`no-store`, `noindex`).
+
+**Development seed** (development database only; refuses any other database name):
+
+```
+java -jar target/exposphere-backend-0.0.1-SNAPSHOT.jar seed-dev-content           # loads dev-seed/
+java -jar target/exposphere-backend-0.0.1-SNAPSHOT.jar seed-dev-content --remove  # removes all placeholder content
+```
+
+It loads 9 fictional projects and 14 gallery images, built from free-licence photos (`dev-seed/SOURCES.md`). All of
+it is marked placeholder and stock, and it shows on the website only with `CONTENT_SHOW_PLACEHOLDERS=true`.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `CONTENT_SHOW_PLACEHOLDERS` | `false` | `true` only on a development system: placeholder records may be shown |
+| `CONTENT_PREVIEW_SECRET` | empty | Signs preview links; empty = a new random one at each start |
+
 ## Structure
 
 Package root: `com.nasrotech.exposphere`
