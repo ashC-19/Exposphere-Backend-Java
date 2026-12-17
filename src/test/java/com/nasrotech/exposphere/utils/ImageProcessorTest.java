@@ -123,4 +123,39 @@ class ImageProcessorTest {
         assertThatThrownBy(() -> processor.process(null)).isInstanceOf(FieldValidationException.class);
         assertThat(processor.process(upload).bytes()).isNotSameAs(upload);
     }
+
+    // TC-5.7-02: a few hundred bytes claiming a 30,000 × 30,000 picture are refused from the header, before decoding
+    @Test
+    void refusesDecompressionBombsFromTheHeader() {
+        byte[] bomb = TestImages.pngBomb(30_000, 30_000);
+        assertThat(bomb.length).isLessThan(5_000);
+        long start = System.nanoTime();
+        assertThat(messageOf(() -> processor.process(bomb))).isEqualTo("The image is larger than 8,000 pixels on a side.");
+        assertThat((System.nanoTime() - start) / 1_000_000).isLessThan(2_000);
+    }
+
+    // TC-5.7-02: script appended to a real JPEG or PNG does not survive (the picture is re-encoded)
+    @Test
+    void dropsAnythingAppendedToAJpegOrPng() {
+        byte[] script = "<script>alert(1)</script>".getBytes(StandardCharsets.US_ASCII);
+        for (byte[] image : new byte[][] {TestImages.jpeg(1600, 900), TestImages.png(1600, 900)}) {
+            byte[] polyglot = java.util.Arrays.copyOf(image, image.length + script.length);
+            System.arraycopy(script, 0, polyglot, image.length, script.length);
+            assertThat(TestImages.contains(processor.process(polyglot).bytes(), "<script>")).isFalse();
+        }
+    }
+
+    // TC-5.7-02: WebP is stored as uploaded, so it may carry only the chunks of a still image, nothing after its end
+    @Test
+    void refusesWebpWithUnknownChunksOrTrailingData() {
+        byte[] script = "<script>alert(1)</script>".getBytes(StandardCharsets.US_ASCII);
+        assertThat(messageOf(() -> processor.process(TestImages.webpWithChunk(1600, 900, "HTML", script))))
+                .isEqualTo("This image could not be read. It may be damaged.");
+        byte[] webp = TestImages.webpLossless(1600, 900);
+        byte[] trailing = java.util.Arrays.copyOf(webp, webp.length + script.length);
+        System.arraycopy(script, 0, trailing, webp.length, script.length);
+        assertThat(messageOf(() -> processor.process(trailing))).isEqualTo("This image could not be read. It may be damaged.");
+        // Colour profiles stay allowed.
+        assertThat(processor.process(TestImages.webpWithChunk(1600, 900, "ICCP", new byte[] {1, 2, 3, 4})).width()).isEqualTo(1600);
+    }
 }

@@ -105,6 +105,45 @@ public final class TestImages {
         return riff(chunks.toByteArray());
     }
 
+    /** A lossless WebP with one extra chunk after the image data (5.7: polyglot attempts). */
+    public static byte[] webpWithChunk(int width, int height, String name, byte[] payload) {
+        ByteArrayOutputStream chunks = new ByteArrayOutputStream();
+        chunk(chunks, "VP8L", vp8lPayload(width, height));
+        chunk(chunks, name, payload);
+        return riff(chunks.toByteArray());
+    }
+
+    /**
+     * A tiny PNG whose header claims a huge picture (5.7: decompression bomb): a few hundred bytes that would need
+     * gigabytes of memory if decoded.
+     */
+    public static byte[] pngBomb(int width, int height) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.writeBytes(new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'});
+        byte[] ihdr = ByteBuffer.allocate(13).putInt(width).putInt(height).put((byte) 8).put((byte) 2).put((byte) 0)
+                .put((byte) 0).put((byte) 0).array();
+        pngChunk(out, "IHDR", ihdr);
+        java.util.zip.Deflater deflater = new java.util.zip.Deflater(9);
+        deflater.setInput(new byte[1 << 20]);
+        deflater.finish();
+        byte[] buffer = new byte[1 << 16];
+        int length = deflater.deflate(buffer);
+        pngChunk(out, "IDAT", java.util.Arrays.copyOf(buffer, length));
+        pngChunk(out, "IEND", new byte[0]);
+        return out.toByteArray();
+    }
+
+    private static void pngChunk(ByteArrayOutputStream out, String name, byte[] data) {
+        out.writeBytes(ByteBuffer.allocate(4).putInt(data.length).array());
+        byte[] type = name.getBytes(StandardCharsets.US_ASCII);
+        out.writeBytes(type);
+        out.writeBytes(data);
+        java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+        crc.update(type);
+        crc.update(data);
+        out.writeBytes(ByteBuffer.allocate(4).putInt((int) crc.getValue()).array());
+    }
+
     private static byte[] vp8lPayload(int width, int height) {
         long bits = ((long) (width - 1) & 0x3FFF) | (((long) (height - 1) & 0x3FFF) << 14);
         byte[] payload = new byte[16];

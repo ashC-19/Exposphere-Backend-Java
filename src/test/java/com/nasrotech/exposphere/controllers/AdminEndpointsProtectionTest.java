@@ -3,6 +3,10 @@ package com.nasrotech.exposphere.controllers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nasrotech.exposphere.enums.AdminRole;
+import com.nasrotech.exposphere.repositories.AdminUserRepository;
+import com.nasrotech.exposphere.support.AdminTestSupport;
 import com.nasrotech.exposphere.support.TestAdminEndpoints;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,8 +17,11 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
@@ -29,6 +36,9 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 class AdminEndpointsProtectionTest {
 
     @Autowired private MockMvc mockMvc;
+    @Autowired private ObjectMapper json;
+    @Autowired private AdminUserRepository users;
+    @Autowired private PasswordEncoder encoder;
 
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
@@ -55,5 +65,35 @@ class AdminEndpointsProtectionTest {
             }
         }
         assertThat(checked).isNotEmpty();
+    }
+
+    // TC-5.7-03: a signed-in ADMIN's change without the CSRF token is refused on every admin endpoint (403)
+    @Test
+    @Transactional
+    void everyAdminChangeNeedsTheCsrfTokenEvenWhenSignedIn() throws Exception {
+        MockHttpSession admin = AdminTestSupport.signedIn(mockMvc, json,
+                AdminTestSupport.createUser(users, encoder, AdminRole.ADMIN));
+        List<String> checked = new ArrayList<>();
+        for (var info : mappings.getHandlerMethods().keySet()) {
+            for (String pattern : info.getPatternValues()) {
+                if (!pattern.startsWith("/api/v1/admin")) {
+                    continue;
+                }
+                String path = pattern.replaceAll("\\{[^}]+}", "1");
+                for (RequestMethod method : info.getMethodsCondition().getMethods()) {
+                    if (method == RequestMethod.GET || method == RequestMethod.HEAD || method == RequestMethod.OPTIONS) {
+                        continue;
+                    }
+                    int status = mockMvc.perform(request(HttpMethod.valueOf(method.name()), path).session(admin))
+                            .andReturn().getResponse().getStatus();
+                    assertThat(status).as(method + " " + path).isEqualTo(403);
+                    checked.add(method + " " + path);
+                }
+            }
+        }
+        // Enquiries, users, media, projects and gallery all have changes.
+        assertThat(checked).anyMatch(c -> c.contains("/enquiries")).anyMatch(c -> c.contains("/users"))
+                .anyMatch(c -> c.contains("/media")).anyMatch(c -> c.contains("/projects"))
+                .anyMatch(c -> c.contains("/gallery"));
     }
 }

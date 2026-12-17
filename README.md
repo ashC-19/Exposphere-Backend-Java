@@ -92,6 +92,8 @@ Enquiry tests roll back their changes. Without `DB_PASSWORD` the suite stops wit
 ## Enquiries API (Phase 3)
 
 `POST /api/v1/enquiries` stores an enquiry from the website's contact form (details and error codes in Swagger).
+An optional `contextProject` (the case study the visitor came from, 5.6) is kept only when it is the slug of a
+published project; anything else is dropped silently. Staff see it as "Came from" in the enquiry detail.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -172,7 +174,10 @@ instead (never put a password in a file or on the command line). Further users a
 Staff upload images in the admin app: `POST /api/v1/admin/media` (multipart field `file`), with list, edit and delete
 under the same path. Every upload is checked by its content: JPEG, PNG or WebP only (never SVG), up to 20 MB, and
 1,200 to 8,000 pixels on the longer side. JPEG and PNG are saved again without metadata (location, camera), after the
-camera's orientation is applied. A WebP with camera or location data is refused, with advice to export it as JPEG.
+camera's orientation is applied, so anything appended to the picture is dropped. WebP is kept as uploaded, so it may
+contain only the parts of a still image (no unknown or trailing data, no animation); a WebP with camera or location
+data is refused, with advice to export it as JPEG. Picture sizes are read from the header before anything is decoded
+(a tiny file claiming a huge picture is refused).
 
 Files are kept in `MEDIA_DIR` (default `./media`, git-ignored; a cloud store follows in Phase 7) under random names,
 and served at `GET /media/{key}`:

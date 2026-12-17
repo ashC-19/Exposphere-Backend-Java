@@ -186,6 +186,10 @@ public class ImageProcessor {
         int width = 0;
         int height = 0;
         boolean metadata = false;
+        // Kept as uploaded, so nothing may hide in it: the RIFF length must match the file exactly (5.7, polyglots).
+        if (le32(d, 4) != d.length - 8L) {
+            throw refuse(UNREADABLE);
+        }
         int offset = 12;
         while (offset + 8 <= d.length) {
             String name = new String(d, offset, 4, java.nio.charset.StandardCharsets.US_ASCII);
@@ -226,7 +230,9 @@ public class ImageProcessor {
                     }
                 }
                 case "EXIF", "XMP " -> metadata = true;
-                default -> { }
+                case "ALPH", "ICCP" -> { }
+                // Only the chunks of a still image (no animation, no unknown chunks that could carry anything else).
+                default -> throw refuse(UNREADABLE);
             }
             offset = (int) (payload + size + (size % 2));
         }
