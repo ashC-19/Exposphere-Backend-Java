@@ -116,5 +116,12 @@ public class AppProperties {
         private int previewMinutes = 30;
         /** Databases the development seed may write to (TC-5.2-12). */
         private List<String> seedDatabases = List.of("exposphere");
+        /**
+         * Hosted demo on a host without a persistent disk (Render free plan): after start-up, seed the sample content
+         * if there is none, else re-create missing sample photos under their existing keys. Never for the real launch.
+         */
+        private boolean demoSampleContent = false;
+        /** Folder with seed-content.json and images/ (the image has it at /app/dev-seed). */
+        private String seedFolder = "dev-seed";
     }
 }

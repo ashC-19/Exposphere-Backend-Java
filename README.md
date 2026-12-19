@@ -237,6 +237,10 @@ Commands run through the same entrypoint, for example:
 /app/entrypoint.sh create-admin --email=you@example.com --name="Your Name"
 ```
 
+On a host without a persistent disk (Render free plan), set `DEMO_SAMPLE_CONTENT=true`: after start-up the backend
+seeds the sample content if there is none, and otherwise re-creates missing sample photos under their existing keys.
+The image build prepares those photos once (`prepare-sample-photos`, no database needed), so a restart only copies them.
+
 Settings for the demo are listed in the docs repository: `Docs/Demo/Demo_Deployment_Scope_Test_Cases_and_Setup_Guide.md`.
 
 ## Structure

@@ -39,3 +39,6 @@ build/
 
 ### Media library files (MEDIA_DIR, 5.1) ###
 /media/
+
+# Sample photos prepared for the demo image (prepare-sample-photos)
+dev-seed/processed/

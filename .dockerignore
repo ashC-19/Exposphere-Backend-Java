@@ -9,3 +9,4 @@ target/
 .vscode/
 *.iml
 logs/
+dev-seed/processed/

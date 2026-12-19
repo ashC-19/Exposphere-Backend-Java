@@ -27,4 +27,14 @@ class SeedDevContentCommandTest {
                 .hasMessageContaining("development database");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM projects", Integer.class)).isEqualTo(before);
     }
+
+    // TC-D2-05: the start-up step for the free-plan demo follows the same rule
+    @Test
+    void startUpStepRefusesTheTestDatabase() {
+        int before = jdbc.queryForObject("SELECT count(*) FROM media_assets", Integer.class);
+        assertThatThrownBy(() -> seeder.ensureSampleContent(java.nio.file.Path.of("dev-seed")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("development database");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM media_assets", Integer.class)).isEqualTo(before);
+    }
 }

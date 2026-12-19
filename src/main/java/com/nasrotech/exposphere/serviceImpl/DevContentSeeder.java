@@ -184,6 +184,56 @@ public class DevContentSeeder {
         }
     }
 
+    /**
+     * Hosted demo without a persistent disk (Render free plan): makes sure the sample content is complete after a
+     * restart. An empty database is seeded; otherwise every sample photo whose file is missing is re-created from the
+     * seed folder under its existing key, so rows, pages and image addresses stay valid. Uploaded files are never
+     * touched; a sample row whose name points outside the seed folder is skipped.
+     */
+    @Transactional
+    public String ensureSampleContent(Path folder) throws IOException {
+        checkDatabase();
+        Integer existing = jdbc.queryForObject("SELECT count(*) FROM projects WHERE placeholder", Integer.class);
+        if (existing == null || existing == 0) {
+            return seed(folder);
+        }
+        Path imagesFolder = folder.resolve("images").toAbsolutePath().normalize();
+        Path preparedFolder = folder.resolve("processed").toAbsolutePath().normalize();
+        AppProperties.Media media = props.getMedia();
+        ImageProcessor processor = new ImageProcessor(media.getMaxBytes(), media.getMaxSide(), media.getMinLongSide());
+        int restored = 0;
+        int failed = 0;
+        for (Map<String, Object> row : jdbc.queryForList(
+                "SELECT file_key, original_name FROM media_assets WHERE placeholder AND created_by = ?", NAME)) {
+            String key = (String) row.get("file_key");
+            if (storage.read(key).isPresent()) {
+                continue;
+            }
+            String name = String.valueOf(row.get("original_name"));
+            Path source = imagesFolder.resolve(name).normalize();
+            Path prepared = preparedFolder.resolve(name).normalize();
+            if (!source.startsWith(imagesFolder) || !prepared.startsWith(preparedFolder)) {
+                failed++;
+                continue;
+            }
+            try {
+                if (Files.isRegularFile(prepared)) {
+                    storage.save(key, Files.readAllBytes(prepared)); // prepared while the image was built
+                } else if (Files.isRegularFile(source)) {
+                    storage.save(key, processor.process(Files.readAllBytes(source)).bytes());
+                } else {
+                    failed++;
+                    continue;
+                }
+                restored++;
+            } catch (RuntimeException | IOException e) {
+                failed++;
+            }
+        }
+        return "Sample content present: " + restored + " missing sample photos restored"
+                + (failed > 0 ? ", " + failed + " could not be restored." : ".");
+    }
+
     /** Removes every placeholder project, gallery image and media file (before real content arrives). */
     @Transactional
     public int remove() {

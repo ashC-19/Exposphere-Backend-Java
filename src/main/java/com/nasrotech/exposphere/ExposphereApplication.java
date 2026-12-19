@@ -3,6 +3,7 @@ package com.nasrotech.exposphere;
 import com.nasrotech.exposphere.security.ConsolePasswordInput;
 import com.nasrotech.exposphere.security.CreateAdminCommand;
 import com.nasrotech.exposphere.serviceImpl.DevContentSeeder;
+import com.nasrotech.exposphere.utils.SamplePhotos;
 import com.nasrotech.exposphere.security.PasswordInput;
 import com.nasrotech.exposphere.security.StdinPasswordInput;
 import java.util.Arrays;
@@ -14,7 +15,13 @@ import org.springframework.context.ConfigurableApplicationContext;
 @SpringBootApplication
 public class ExposphereApplication {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws java.io.IOException {
+        if (args.length > 0 && SamplePhotos.COMMAND.equals(args[0])) {
+            // Image build only (free-plan demo): no application context, no database.
+            int count = SamplePhotos.prepare(java.nio.file.Path.of(args.length > 1 ? args[1] : "dev-seed"));
+            System.out.println(count + " sample photos prepared.");
+            System.exit(count > 0 ? 0 : 1);
+        }
         if (args.length > 0 && CreateAdminCommand.NAME.equals(args[0])) {
             System.exit(createAdmin(args));
         }
