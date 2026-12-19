@@ -225,6 +225,20 @@ it is marked placeholder and stock, and it shows on the website only with `CONTE
 | `CONTENT_SHOW_PLACEHOLDERS` | `false` | `true` only on a development system: placeholder records may be shown |
 | `CONTENT_PREVIEW_SECRET` | empty | Signs preview links; empty = a new random one at each start |
 
+## Hosted demo (Docker)
+
+The `Dockerfile` builds the jar with Maven and runs it on a Java 21 runtime as an unprivileged user. The host (Render)
+builds it from this repository; Docker is not needed on a development computer. The image listens on port 8080
+(`SERVER_PORT`), keeps media in `MEDIA_DIR=/var/data/media` (mount a persistent disk there) and includes `dev-seed/`.
+Commands run through the same entrypoint, for example:
+
+```sh
+/app/entrypoint.sh seed-dev-content /app/dev-seed
+/app/entrypoint.sh create-admin --email=you@example.com --name="Your Name"
+```
+
+Settings for the demo are listed in the docs repository: `Docs/Demo/Demo_Deployment_Scope_Test_Cases_and_Setup_Guide.md`.
+
 ## Structure
 
 Package root: `com.nasrotech.exposphere`
